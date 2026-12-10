@@ -1,84 +1,89 @@
 const express = require("express");
-const path = require("path");
-const db = require("./config/db");
+const path = require("node:path");
+const { createPool } = require("./config/db");
+const auth = require("./controllers/auth.controller");
+const shops = require("./controllers/shop.controller");
+const { limitAuthAttempts, requireAuth, sameOriginMutations } = require("./middleware/auth");
+const authRoutes = require("./routes/auth.routes");
+const shopRoutes = require("./routes/shop.routes");
+const { HttpError } = require("./lib/validation");
 
-// Tạo bảng users nếu chưa có
-db.query(`CREATE TABLE IF NOT EXISTS users (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(100),
-    email VARCHAR(100) UNIQUE,
-    password VARCHAR(255),
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-)`, (err) => {
-    if (err) console.error("Error creating users table:", err);
-    else console.log("Users table ready");
-});
+const frontend = path.join(__dirname, "../frontend");
 
-const app = express();
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, "../frontend")));
+function createApp(db, { previewShop } = {}) {
+  const app = express();
+  app.disable("x-powered-by");
+  app.locals.db = db;
+  if (previewShop) app.locals.sessionCookieName = "shop_preview_session";
+  app.use(express.json({ limit: "64kb" }));
+  app.use(express.urlencoded({ extended: false, limit: "16kb" }));
+  app.use(sameOriginMutations);
 
-// Trang welcome
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "../frontend/html/welcome.html"));
-});
+  for (const directory of ["css", "assets", "js"]) {
+    app.use(`/${directory}`, express.static(path.join(frontend, directory)));
+  }
 
-// Trang login
-app.get("/login", (req, res) => {
-  res.sendFile(path.join(__dirname, "../frontend/html/login.html"));
-});
+  function page(file) {
+    return (req, res) => res.sendFile(path.join(frontend, "html", `${file}.html`));
+  }
 
-// Trang register
-app.get("/register", (req, res) => {
-  res.sendFile(path.join(__dirname, "../frontend/html/register.html"));
-});
+  app.get("/", previewShop ? (req, res) => res.redirect(`/shop/${encodeURIComponent(previewShop)}?preview=1`) : page("welcome"));
+  app.get("/login", page("login"));
+  app.get("/register", page("register"));
+  app.get(["/home", "/shop/:slug"], page("index"));
+  app.get("/manage", page("manage"));
+  app.post("/register", limitAuthAttempts, auth.register);
 
-
-// ================= REGISTER =================
-app.post("/register", (req, res) => {
-  const { name, email, password } = req.body;
-
-  const sql = "INSERT INTO users (name, email, password) VALUES (?, ?, ?)";
-  db.query(sql, [name, email, password], (err) => {
-    if (err) return res.send("Email already exists!");
-    res.redirect("/login");
+  app.use("/api", (req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
   });
-});
+  app.use("/api", authRoutes);
+  app.get("/api/manage/shops", requireAuth, shops.listOwned);
+  app.use("/api/shops", shopRoutes);
+  app.use("/api", (req, res) => res.status(404).json({ message: "Không tìm thấy API." }));
 
-// API LOGIN
-app.post("/api/login", (req, res) => {
-  const { email, password } = req.body;
-
-  const sql = "SELECT * FROM users WHERE email = ?";
-  db.query(sql, [email], (err, results) => {
-    if (err) return res.json({ success:false, message:"Server error" });
-
-    if (results.length === 0) {
-      return res.json({
-        success:false,
-        message:"Account does not exist. Please register."
-      });
+  app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    if (error instanceof HttpError) return res.status(error.status).json({ success: false, message: error.message });
+    if (error.status === 400 || error.status === 413) {
+      return res.status(error.status).json({ success: false, message: "Dữ liệu yêu cầu không hợp lệ hoặc quá lớn." });
     }
-
-    const user = results[0];
-
-    if (user.password !== password) {
-      return res.json({
-        success:false,
-        message:"Incorrect password."
-      });
+    if (["ER_LOCK_DEADLOCK", "ER_LOCK_WAIT_TIMEOUT"].includes(error.code)) {
+      return res.status(503).json({ success: false, message: "Dữ liệu đang được xử lý. Vui lòng thử lại." });
     }
-
-    res.json({ success:true });
+    console.error(`${req.method} ${req.path}`, error.code ?? error.name);
+    res.status(500).json({ success: false, message: "Có lỗi máy chủ. Vui lòng thử lại." });
   });
-});
 
-// Trang chủ laptop
-app.get("/home", (req, res) => {
-  res.sendFile(path.join(__dirname, "../frontend/html/index.html"));
-});
+  return app;
+}
 
-app.listen(3000, () => {
-  console.log("Server running at http://localhost:3000");
-});
+async function main() {
+  const db = createPool();
+  try {
+    await db.query("SELECT password_scheme FROM users LIMIT 0");
+    await db.query("SELECT 1 FROM user_sessions, shops, products, orders, order_items LIMIT 0");
+    const [[legacy]] = await db.query("SELECT id FROM users WHERE password_scheme = 'legacy' LIMIT 1");
+    if (legacy) throw new Error("Vẫn còn tài khoản cần chuyển đổi mật khẩu.");
+
+    const port = Number(process.env.PORT ?? 3000);
+    const host = process.env.HOST ?? "127.0.0.1";
+    const server = createApp(db).listen(port, host, (error) => {
+      if (error) {
+        console.error("Không thể khởi động Express:", error.code ?? error.message);
+        db.end().finally(() => { process.exitCode = 1; });
+      } else {
+        console.log(`White Label Shop đang chạy tại http://${host}:${server.address().port}`);
+      }
+    });
+  } catch (error) {
+    await db.end();
+    console.error("Không thể mở database. Kiểm tra cấu hình MySQL và chạy npm run migrate.", error.code ?? error.message);
+    process.exitCode = 1;
+  }
+}
+
+if (require.main === module) main();
+
+module.exports = { createApp };

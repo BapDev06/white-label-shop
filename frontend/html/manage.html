@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản trị · White Label Shop</title>
+    <link rel="stylesheet" href="/css/shop.css">
+    <script type="module" src="/js/manage.mjs"></script>
+</head>
+<body>
+    <header class="topbar"><div class="frame topbar-inner">
+        <a class="brand" href="/home"><span class="brand-mark" aria-hidden="true">W</span> White Label Shop</a>
+        <nav class="toolbar" aria-label="Tài khoản"><span id="account-name" class="muted"></span><button id="logout" type="button" hidden>Đăng xuất</button></nav>
+    </div></header>
+    <main class="frame page flow">
+        <div class="section-heading hero"><h1>Quản trị cửa hàng</h1><button id="new-shop" class="primary" type="button" hidden>Tạo cửa hàng</button></div>
+        <p id="manage-status" class="status" role="status" aria-live="polite">Đang tải…</p>
+
+        <section id="create-shop" class="panel stack" hidden>
+            <h2>Cửa hàng mới</h2>
+            <form id="shop-form" class="stack">
+                <div class="form-grid">
+                    <label>Tên cửa hàng<input name="name" required maxlength="100"></label>
+                    <label>Địa chỉ cửa hàng<input name="slug" required minlength="2" maxlength="60" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="laptop-hanoi"><small>Dùng chữ thường, số và dấu gạch ngang.</small></label>
+                </div>
+                <label>Mô tả<textarea name="description" maxlength="500"></textarea></label>
+                <div class="toolbar"><button class="primary" type="submit">Tạo cửa hàng</button><button id="cancel-shop" type="button">Hủy</button></div>
+                <p id="shop-form-status" class="status" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section id="workspace" class="flow" hidden>
+            <div class="panel section-heading">
+                <label class="shop-picker">Cửa hàng đang quản lý<select id="owned-shops"></select></label>
+                <a id="view-shop" class="button" href="/home">Xem trang cửa hàng</a>
+            </div>
+            <nav class="toolbar tabs" aria-label="Quản trị cửa hàng">
+                <button type="button" data-panel="products" aria-pressed="true">Sản phẩm</button>
+                <button type="button" data-panel="orders" aria-pressed="false">Đơn hàng</button>
+                <button type="button" data-panel="branding" aria-pressed="false">Giao diện</button>
+            </nav>
+
+            <section id="products-panel" class="panel stack">
+                <div class="section-heading"><h2>Sản phẩm</h2><button id="new-product" class="primary" type="button">Thêm laptop</button></div>
+                <form id="product-form" class="form-panel stack" hidden>
+                    <h3 id="product-form-title">Laptop mới</h3>
+                    <div class="form-grid">
+                        <label>Tên laptop<input name="name" required maxlength="150"></label>
+                        <label>Thương hiệu<input name="brand" required maxlength="75"></label>
+                        <label>Giá (₫)<input name="price" required type="number" min="1" max="999999999" step="1"></label>
+                        <label>Tồn kho<input name="stock" required type="number" min="0" max="1000000" step="1"></label>
+                    </div>
+                    <label>Đường dẫn hình ảnh<input name="image_url" maxlength="1024" placeholder="https://…"></label>
+                    <div class="form-grid">
+                        <label>Mô tả<textarea name="description" maxlength="2000"></textarea></label>
+                        <label>Thông số<textarea name="specifications" maxlength="2000"></textarea></label>
+                    </div>
+                    <div class="toolbar"><button class="primary" type="submit">Lưu sản phẩm</button><button id="cancel-product" type="button">Hủy</button></div>
+                    <p id="product-form-status" class="status" role="status" aria-live="polite"></p>
+                </form>
+                <p id="products-status" class="status" role="status" aria-live="polite"></p>
+                <div id="manage-products" class="stack compact"></div>
+                <nav id="product-pages" class="toolbar pagination" aria-label="Trang sản phẩm" hidden>
+                    <button type="button" data-page="-1">Trước</button><span></span><button type="button" data-page="1">Tiếp</button>
+                </nav>
+            </section>
+
+            <section id="orders-panel" class="panel stack" hidden>
+                <div class="section-heading"><h2>Đơn hàng</h2><button id="refresh-orders" type="button">Tải lại</button></div>
+                <p id="orders-status" class="status" role="status" aria-live="polite"></p>
+                <div id="manage-orders" class="stack"></div>
+                <nav id="order-pages" class="toolbar pagination" aria-label="Trang đơn hàng" hidden>
+                    <button type="button" data-page="-1">Trước</button><span></span><button type="button" data-page="1">Tiếp</button>
+                </nav>
+            </section>
+
+            <section id="branding-panel" class="panel stack" hidden>
+                <h2>Giao diện cửa hàng</h2>
+                <form id="branding-form" class="stack">
+                    <div class="form-grid">
+                        <label>Tên cửa hàng<input name="name" required maxlength="100"></label>
+                        <label>Màu chủ đạo<input name="accent" type="color" value="#2563eb"></label>
+                    </div>
+                    <label>Đường dẫn logo<input name="logo_url" maxlength="1024" placeholder="https://…"></label>
+                    <label>Mô tả<textarea name="description" maxlength="500"></textarea></label>
+                    <div><button class="primary" type="submit">Lưu giao diện</button></div>
+                    <p id="branding-status" class="status" role="status" aria-live="polite"></p>
+                </form>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

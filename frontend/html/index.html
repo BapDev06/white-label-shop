@@ -1,528 +1,86 @@
-<!DOCTYPE html>
-
-<html lang="en">
-
+<!doctype html>
+<html lang="vi">
 <head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
-        rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap"
-        rel="stylesheet" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-        rel="stylesheet" />
-    <script src="js/js/tailwind.config.js"></script>
-    <link rel="stylesheet" href="css/style.css">
-    <title>ShopModern - Laptops</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Tìm laptop theo nhu cầu và ngân sách, xem cấu hình và đặt hàng trực tuyến.">
+    <title>Cửa hàng laptop · White Label Shop</title>
+    <link rel="stylesheet" href="/css/shop.css">
+    <script type="module" src="/js/storefront.mjs"></script>
 </head>
-
-<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen">
-    <div class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
-        <div class="layout-container flex h-full grow flex-col">
-            <header
-                class="flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 md:px-10 py-3 sticky top-0 z-50">
-                <div class="flex items-center gap-8">
-                    <div class="flex items-center gap-4 text-primary">
-                        <div class="size-6 flex items-center justify-center">
-                            <span class="material-symbols-outlined text-3xl">shopping_bag</span>
-                        </div>
-                        <h2
-                            class="text-slate-900 dark:text-slate-100 text-xl font-bold leading-tight tracking-[-0.015em]">
-                            ShopModern</h2>
-                    </div>
-                    <nav class="hidden lg:flex items-center gap-9">
-                        <a class="text-slate-700 dark:text-slate-300 text-sm font-medium leading-normal hover:text-primary transition-colors"
-                            href="#">Home</a>
-                        <a class="text-primary text-sm font-bold leading-normal" href="#">Shop</a>
-                        <a class="text-slate-700 dark:text-slate-300 text-sm font-medium leading-normal hover:text-primary transition-colors"
-                            href="#">Deals</a>
-                        <a class="text-slate-700 dark:text-slate-300 text-sm font-medium leading-normal hover:text-primary transition-colors"
-                            href="#">Contact</a>
-                    </nav>
-                </div>
-                <div class="flex flex-1 justify-end gap-4 md:gap-8">
-                    <label class="hidden md:flex flex-col min-w-40 !h-10 max-w-64">
-                        <div class="flex w-full flex-1 items-stretch rounded-lg h-full overflow-hidden">
-                            <div
-                                class="text-slate-500 flex border-none bg-slate-100 dark:bg-slate-800 items-center justify-center pl-4">
-                                <span class="material-symbols-outlined text-xl">search</span>
-                            </div>
-                            <input
-                                class="form-input flex w-full min-w-0 flex-1 border-none bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-0 h-full placeholder:text-slate-500 px-4 pl-2 text-sm font-normal"
-                                placeholder="Search products..." value="" />
-                        </div>
-                    </label>
-                    <div class="flex gap-2">
-                        <button
-                            class="flex items-center justify-center rounded-lg h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-primary/10 transition-colors">
-                            <span class="material-symbols-outlined text-xl">shopping_cart</span>
-                        </button>
-                        <button
-                            class="flex items-center justify-center rounded-lg h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-primary/10 transition-colors">
-                            <span class="material-symbols-outlined text-xl">person</span>
-                        </button>
-                    </div>
-                    <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 ring-2 ring-primary/20"
-                        data-alt="User profile circular avatar image"
-                        style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA76kXtcYaG7fqRQQ6f_0-rSVFJztTyEuz0ySdUT_KXzr2aok7GlnSb-9xS2fV_1nlJ8vZmguaIlww89FE8UEtKZkvd3yNLHqy0nyQwjgKX-zrR5kVGHpamae3PXtZba05FZ7vOpoIjaABPvpsbS3GBgOag-g-HDnwfOWyFkiaGcGlmdgx15N0Om0L-BdkdLFipTFeuNRvaCc2-hgGO1G3nquk4ZyIQ7ljMNbLJ0lWD02L5jxFL5bv8w7QNyNTklDB6TCTKfdQVRWk");'>
-                    </div>
-                </div>
-            </header>
-            <main class="flex-1 max-w-[1440px] mx-auto w-full px-4 md:px-10 py-6">
-                <nav class="flex flex-wrap gap-2 mb-6">
-                    <a class="text-slate-500 text-sm font-medium hover:text-primary transition-colors" href="#">Home</a>
-                    <span class="text-slate-400 text-sm font-medium">/</span>
-                    <a class="text-slate-500 text-sm font-medium hover:text-primary transition-colors"
-                        href="#">Electronics</a>
-                    <span class="text-slate-400 text-sm font-medium">/</span>
-                    <span class="text-primary text-sm font-bold">Laptops</span>
-                </nav>
-                <div class="flex flex-col lg:flex-row gap-8">
-                    <aside class="w-full lg:w-64 flex-shrink-0">
-                        <div
-                            class="bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-800 sticky top-24">
-                            <div class="flex items-center justify-between mb-6">
-                                <h3 class="text-slate-900 dark:text-slate-100 font-bold">Filters</h3>
-                                <button class="text-primary text-xs font-semibold hover:underline">Clear all</button>
-                            </div>
-                            <div class="space-y-8">
-                                <div>
-                                    <h4
-                                        class="text-sm font-bold text-slate-900 dark:text-slate-100 mb-4 flex items-center gap-2">
-                                        <span class="material-symbols-outlined text-lg">category</span> Categories
-                                    </h4>
-                                    <ul class="space-y-3">
-                                        <li>
-                                            <label class="flex items-center gap-3 cursor-pointer group">
-                                                <input checked=""
-                                                    class="form-checkbox rounded border-slate-300 text-primary focus:ring-primary"
-                                                    type="checkbox" />
-                                                <span
-                                                    class="text-sm text-slate-700 dark:text-slate-300 group-hover:text-primary">All
-                                                    Laptops</span>
-                                            </label>
-                                        </li>
-                                        <li>
-                                            <label class="flex items-center gap-3 cursor-pointer group">
-                                                <input
-                                                    class="form-checkbox rounded border-slate-300 text-primary focus:ring-primary"
-                                                    type="checkbox" />
-                                                <span
-                                                    class="text-sm text-slate-700 dark:text-slate-300 group-hover:text-primary">Gaming</span>
-                                            </label>
-                                        </li>
-                                        <li>
-                                            <label class="flex items-center gap-3 cursor-pointer group">
-                                                <input
-                                                    class="form-checkbox rounded border-slate-300 text-primary focus:ring-primary"
-                                                    type="checkbox" />
-                                                <span
-                                                    class="text-sm text-slate-700 dark:text-slate-300 group-hover:text-primary">Ultrabooks</span>
-                                            </label>
-                                        </li>
-                                        <li>
-                                            <label class="flex items-center gap-3 cursor-pointer group">
-                                                <input
-                                                    class="form-checkbox rounded border-slate-300 text-primary focus:ring-primary"
-                                                    type="checkbox" />
-                                                <span
-                                                    class="text-sm text-slate-700 dark:text-slate-300 group-hover:text-primary">Workstations</span>
-                                            </label>
-                                        </li>
-                                    </ul>
-                                </div>
-                                <div>
-                                    <h4
-                                        class="text-sm font-bold text-slate-900 dark:text-slate-100 mb-4 flex items-center gap-2">
-                                        <span class="material-symbols-outlined text-lg">payments</span> Price Range
-                                    </h4>
-                                    <div class="px-2">
-                                        <div
-                                            class="relative h-2 w-full bg-slate-200 dark:bg-slate-800 rounded-full mb-6">
-                                            <div class="absolute h-2 bg-primary rounded-full left-[10%] right-[30%]">
-                                            </div>
-                                            <div
-                                                class="absolute -top-1.5 left-[10%] size-5 bg-white border-2 border-primary rounded-full shadow-sm cursor-pointer">
-                                            </div>
-                                            <div
-                                                class="absolute -top-1.5 right-[30%] size-5 bg-white border-2 border-primary rounded-full shadow-sm cursor-pointer">
-                                            </div>
-                                        </div>
-                                        <div class="flex justify-between items-center gap-2">
-                                            <div
-                                                class="flex-1 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-xs text-center">
-                                                $400</div>
-                                            <span class="text-slate-400">-</span>
-                                            <div
-                                                class="flex-1 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-xs text-center">
-                                                $3500</div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div>
-                                    <h4
-                                        class="text-sm font-bold text-slate-900 dark:text-slate-100 mb-4 flex items-center gap-2">
-                                        <span class="material-symbols-outlined text-lg">star</span> Rating
-                                    </h4>
-                                    <div class="space-y-2">
-                                        <label class="flex items-center gap-3 cursor-pointer group">
-                                            <input class="form-radio text-primary focus:ring-primary" name="rating"
-                                                type="radio" />
-                                            <div class="flex text-amber-400">
-                                                <span class="material-symbols-outlined fill-1 text-sm">star</span>
-                                                <span class="material-symbols-outlined fill-1 text-sm">star</span>
-                                                <span class="material-symbols-outlined fill-1 text-sm">star</span>
-                                                <span class="material-symbols-outlined fill-1 text-sm">star</span>
-                                                <span class="material-symbols-outlined text-sm">star</span>
-                                            </div>
-                                            <span class="text-xs text-slate-500">&amp; Up</span>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div>
-                                    <button
-                                        class="w-full bg-primary text-white py-2 rounded-lg font-bold text-sm shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all">
-                                        Apply Filters
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </aside>
-                    <div class="flex-1">
-                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-                            <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100">Laptops (248)</h1>
-                            <div class="flex items-center gap-3">
-                                <span class="text-sm text-slate-500 whitespace-nowrap">Sort by:</span>
-                                <select
-                                    class="form-select text-sm border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg focus:ring-primary focus:border-primary px-3 py-2 min-w-[160px]">
-                                    <option>Most Popular</option>
-                                    <option>Price: Low to High</option>
-                                    <option>Price: High to Low</option>
-                                    <option>Newest Arrivals</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                            <div
-                                class="bg-white dark:bg-slate-900 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 group hover:shadow-xl transition-all duration-300">
-                                <div class="relative aspect-square overflow-hidden bg-slate-100">
-                                    <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                        data-alt="Sleek silver laptop on a minimalist desk"
-                                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBjqaYJFh68sOfri0Txo601VnU87aPpPnjNNl0wHy_zp4iT3ePqjb-Qh3cMVlnjEVx2clnCZv-5HuFucxd2v4f0kPbBIyKlAvSP4tk0delF_Qh9LmSrb4R_UcJgFn8DQcsNK4fO5b2ObiivRyndDDxmbPTfnOJuuhU4jxDdtZ5dL6QpAjgpR_vxRYwaBn-GcSRc2eT4jjlVLIC2CZ2iPlWnp8jHtTNU91GnSvS2YTQIlU5k-o1Wx9Apt4XZZe2FcOAuQPAQl-wx9M" />
-                                    <div
-                                        class="absolute top-3 left-3 bg-primary text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">
-                                        Bestseller</div>
-                                    <button
-                                        class="absolute top-3 right-3 p-2 bg-white/80 backdrop-blur rounded-full text-slate-900 hover:bg-white transition-colors">
-                                        <span class="material-symbols-outlined text-xl">favorite</span>
-                                    </button>
-                                </div>
-                                <div class="p-5">
-                                    <div class="text-xs font-medium text-slate-400 mb-1 uppercase tracking-widest">
-                                        TechPro</div>
-                                    <h3
-                                        class="text-slate-900 dark:text-slate-100 font-bold mb-2 group-hover:text-primary transition-colors">
-                                        ProBook Air 15" M2 Max</h3>
-                                    <div class="flex items-center gap-2 mb-4">
-                                        <div class="flex text-amber-400">
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star_half</span>
-                                        </div>
-                                        <span class="text-xs text-slate-400">(128)</span>
-                                    </div>
-                                    <div class="flex items-center justify-between">
-                                        <div class="flex flex-col">
-                                            <span class="text-lg font-bold text-primary">$1,299.00</span>
-                                            <span class="text-xs text-slate-400 line-through">$1,499.00</span>
-                                        </div>
-                                        <button
-                                            class="flex items-center justify-center size-10 bg-primary/10 text-primary rounded-lg hover:bg-primary hover:text-white transition-all">
-                                            <span class="material-symbols-outlined">add_shopping_cart</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div
-                                class="bg-white dark:bg-slate-900 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 group hover:shadow-xl transition-all duration-300">
-                                <div class="relative aspect-square overflow-hidden bg-slate-100">
-                                    <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                        data-alt="Thin dark gray performance laptop"
-                                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDJ0HWsZTN724rRuNwml-eE9S6d2UsubnLJDhbdjmsqvUquaM-Hx7Z3J7UNLJ4Gyjb8N-cxwvAB6FEG3N1Rop0EnqNT7BD20Nz9mtkqyE9-Rayc1czcUW_Hz3l2M0sKL1dPO7upCrni4wkEdWT9rzrvLNPbZhP7ln8y-ZTal9PUQ5b84dVt1ayJVLx_Ec2uKiWkXcL6F6eTC4XPejLtBGf_M5mCXw5y9VfYMP9M5d-mBVMkUt1d1s3inGMe-UKPPRzrUXoOXWGGxYA" />
-                                    <div
-                                        class="absolute top-3 left-3 bg-red-600 text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">
-                                        Sale -20%</div>
-                                    <button
-                                        class="absolute top-3 right-3 p-2 bg-white/80 backdrop-blur rounded-full text-slate-900 hover:bg-white transition-colors">
-                                        <span class="material-symbols-outlined text-xl">favorite</span>
-                                    </button>
-                                </div>
-                                <div class="p-5">
-                                    <div class="text-xs font-medium text-slate-400 mb-1 uppercase tracking-widest">
-                                        UltraX</div>
-                                    <h3
-                                        class="text-slate-900 dark:text-slate-100 font-bold mb-2 group-hover:text-primary transition-colors">
-                                        Zenith Stealth 14 OLED</h3>
-                                    <div class="flex items-center gap-2 mb-4">
-                                        <div class="flex text-amber-400">
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined text-[16px]">star</span>
-                                        </div>
-                                        <span class="text-xs text-slate-400">(42)</span>
-                                    </div>
-                                    <div class="flex items-center justify-between">
-                                        <div class="flex flex-col">
-                                            <span class="text-lg font-bold text-primary">$1,799.00</span>
-                                            <span class="text-xs text-slate-400 line-through">$2,250.00</span>
-                                        </div>
-                                        <button
-                                            class="flex items-center justify-center size-10 bg-primary/10 text-primary rounded-lg hover:bg-primary hover:text-white transition-all">
-                                            <span class="material-symbols-outlined">add_shopping_cart</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div
-                                class="bg-white dark:bg-slate-900 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 group hover:shadow-xl transition-all duration-300">
-                                <div class="relative aspect-square overflow-hidden bg-slate-100">
-                                    <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                        data-alt="High-end gaming laptop with RGB keyboard"
-                                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXtyEEA6szeuHY0hKNW3uSn9VisjFNiEmZmTcxYlWWMayKmguYylLB6uHAWMi54Cb7WyXqkI4w1mGQfPa3-Ze5J7_pjAxO3O7A3wEYmDV-S5WNtod5Doaj6kK8-hI1gIzHsXMjhcXmaymecLrh6YkA4TooqcLnk-R-fddwp1s5hH2HXycKcPtPCc4hL6bFu-ruVGON-TYXs_byglBnp5Y48a7PeQ5rvDTV1gHPntczTe66fcjt0irlK5uYt2AZho-U9ITFV2Pdc2A" />
-                                    <div
-                                        class="absolute top-3 left-3 bg-slate-900 text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">
-                                        New</div>
-                                    <button
-                                        class="absolute top-3 right-3 p-2 bg-white/80 backdrop-blur rounded-full text-slate-900 hover:bg-white transition-colors">
-                                        <span class="material-symbols-outlined text-xl">favorite</span>
-                                    </button>
-                                </div>
-                                <div class="p-5">
-                                    <div class="text-xs font-medium text-slate-400 mb-1 uppercase tracking-widest">Rift
-                                        Gaming</div>
-                                    <h3
-                                        class="text-slate-900 dark:text-slate-100 font-bold mb-2 group-hover:text-primary transition-colors">
-                                        Apex Predator X17</h3>
-                                    <div class="flex items-center gap-2 mb-4">
-                                        <div class="flex text-amber-400">
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                        </div>
-                                        <span class="text-xs text-slate-400">(21)</span>
-                                    </div>
-                                    <div class="flex items-center justify-between">
-                                        <div class="flex flex-col">
-                                            <span class="text-lg font-bold text-primary">$2,499.00</span>
-                                        </div>
-                                        <button
-                                            class="flex items-center justify-center size-10 bg-primary/10 text-primary rounded-lg hover:bg-primary hover:text-white transition-all">
-                                            <span class="material-symbols-outlined">add_shopping_cart</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div
-                                class="bg-white dark:bg-slate-900 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 group hover:shadow-xl transition-all duration-300">
-                                <div class="relative aspect-square overflow-hidden bg-slate-100">
-                                    <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                        data-alt="Aluminum unibody laptop open showing clear display"
-                                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuBA5V4l7NiDXB4_lIfPDp-aPhqQF2vclQsK8FN93jtvAImAE9HAkq6b0sUi5BoiVL-Q6yoBUG-qxvLH5mRVhxBmNeUuJDxN2uTbrRUes9mZSaADRCyGP4W-U1Eq-xkfOaop_2VL8AzHTbLOWyEe8XJgpDflixHylU8IWRF_iIBAtkgv-YH20wiv3DjZUWy7RHb9yg7RpR5cEuW9AUzXoCXTXYXz-nH5vzvfm8PTEYs2tLi2GdYcTn23STLeAU9VbD9W8oqK6kEID8k" />
-                                    <button
-                                        class="absolute top-3 right-3 p-2 bg-white/80 backdrop-blur rounded-full text-slate-900 hover:bg-white transition-colors">
-                                        <span class="material-symbols-outlined text-xl">favorite</span>
-                                    </button>
-                                </div>
-                                <div class="p-5">
-                                    <div class="text-xs font-medium text-slate-400 mb-1 uppercase tracking-widest">
-                                        Minimal</div>
-                                    <h3
-                                        class="text-slate-900 dark:text-slate-100 font-bold mb-2 group-hover:text-primary transition-colors">
-                                        EdgeBook Pro 13</h3>
-                                    <div class="flex items-center gap-2 mb-4">
-                                        <div class="flex text-amber-400">
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined text-[16px]">star</span>
-                                        </div>
-                                        <span class="text-xs text-slate-400">(89)</span>
-                                    </div>
-                                    <div class="flex items-center justify-between">
-                                        <div class="flex flex-col">
-                                            <span class="text-lg font-bold text-primary">$999.00</span>
-                                        </div>
-                                        <button
-                                            class="flex items-center justify-center size-10 bg-primary/10 text-primary rounded-lg hover:bg-primary hover:text-white transition-all">
-                                            <span class="material-symbols-outlined">add_shopping_cart</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div
-                                class="bg-white dark:bg-slate-900 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 group hover:shadow-xl transition-all duration-300">
-                                <div class="relative aspect-square overflow-hidden bg-slate-100">
-                                    <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                        data-alt="Workstation laptop with dual screen setup"
-                                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuBfrar7mCPJclRzesBruSnzBO6ZWQ3olc3lTC3GFoyYuhroGHVA_U2fbUl3Fgm8GgioqH_wpA86dVOQKJmrT2w4tMZIp6kkjaDDhZ866m2G4ti-i-k_xPnfPuR6T8Q5BEwMUa2zhq74RMryd6JEjuDNLbw2G3hcQHRoGVNmIJ5pKtlewWhqtUhvIS6-DzzzC2iPPpDu6rFWpMfPtOJeyY6Kds-RKN-V5G2uzFM7A4bDeH3w5eKnD53xO-AyYXUq3C2xHJ4FPEFwxFI" />
-                                    <button
-                                        class="absolute top-3 right-3 p-2 bg-white/80 backdrop-blur rounded-full text-slate-900 hover:bg-white transition-colors">
-                                        <span class="material-symbols-outlined text-xl">favorite</span>
-                                    </button>
-                                </div>
-                                <div class="p-5">
-                                    <div class="text-xs font-medium text-slate-400 mb-1 uppercase tracking-widest">
-                                        WorkMaster</div>
-                                    <h3
-                                        class="text-slate-900 dark:text-slate-100 font-bold mb-2 group-hover:text-primary transition-colors">
-                                        Fusion Studio 16</h3>
-                                    <div class="flex items-center gap-2 mb-4">
-                                        <div class="flex text-amber-400">
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                        </div>
-                                        <span class="text-xs text-slate-400">(56)</span>
-                                    </div>
-                                    <div class="flex items-center justify-between">
-                                        <div class="flex flex-col">
-                                            <span class="text-lg font-bold text-primary">$1,850.00</span>
-                                        </div>
-                                        <button
-                                            class="flex items-center justify-center size-10 bg-primary/10 text-primary rounded-lg hover:bg-primary hover:text-white transition-all">
-                                            <span class="material-symbols-outlined">add_shopping_cart</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div
-                                class="bg-white dark:bg-slate-900 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 group hover:shadow-xl transition-all duration-300">
-                                <div class="relative aspect-square overflow-hidden bg-slate-100">
-                                    <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                        data-alt="Convertible 2-in-1 laptop with stylus"
-                                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1BKhDu2iLG2GVWyNz1xUm_s2-S0lo2ejV3Z0UXVdPaYu83fXCS0zueUucz8NzYlxBc4RDd2Jbd2UP5ZRjkZas-UYyB-DOPOL2BIU1j40QvgXCVc4vr8MWyOUK0RfVhQTfXVKlJHIXjkeqjExl_Krph6OSmil44gKLBl17BKctVfb9gWDiAvPr7lWeVyxgnRXgizyYmfMD8Xw1kTwCnOvA4Y59zTdviVJX_-OGJotRw9cGp-bkRBmAdZz0NJpr2vP0yltLl7gww4k" />
-                                    <button
-                                        class="absolute top-3 right-3 p-2 bg-white/80 backdrop-blur rounded-full text-slate-900 hover:bg-white transition-colors">
-                                        <span class="material-symbols-outlined text-xl">favorite</span>
-                                    </button>
-                                </div>
-                                <div class="p-5">
-                                    <div class="text-xs font-medium text-slate-400 mb-1 uppercase tracking-widest">
-                                        FlexTech</div>
-                                    <h3
-                                        class="text-slate-900 dark:text-slate-100 font-bold mb-2 group-hover:text-primary transition-colors">
-                                        Yoga Flex 360</h3>
-                                    <div class="flex items-center gap-2 mb-4">
-                                        <div class="flex text-amber-400">
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined fill-1 text-[16px]">star</span>
-                                            <span class="material-symbols-outlined text-[16px]">star_outline</span>
-                                        </div>
-                                        <span class="text-xs text-slate-400">(15)</span>
-                                    </div>
-                                    <div class="flex items-center justify-between">
-                                        <div class="flex flex-col">
-                                            <span class="text-lg font-bold text-primary">$849.00</span>
-                                        </div>
-                                        <button
-                                            class="flex items-center justify-center size-10 bg-primary/10 text-primary rounded-lg hover:bg-primary hover:text-white transition-all">
-                                            <span class="material-symbols-outlined">add_shopping_cart</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="mt-12 flex justify-center">
-                            <nav class="flex items-center gap-2">
-                                <button
-                                    class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 hover:bg-slate-100 transition-colors">
-                                    <span class="material-symbols-outlined">chevron_left</span>
-                                </button>
-                                <button
-                                    class="size-10 flex items-center justify-center rounded-lg bg-primary text-white font-bold">1</button>
-                                <button
-                                    class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 transition-colors">2</button>
-                                <button
-                                    class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 transition-colors">3</button>
-                                <span class="px-2 text-slate-400">...</span>
-                                <button
-                                    class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 transition-colors">12</button>
-                                <button
-                                    class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 hover:bg-slate-100 transition-colors">
-                                    <span class="material-symbols-outlined">chevron_right</span>
-                                </button>
-                            </nav>
-                        </div>
-                    </div>
-                </div>
-            </main>
-            <footer class="bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-900 mt-20 py-12">
-                <div class="max-w-[1440px] mx-auto px-4 md:px-10 grid grid-cols-1 md:grid-cols-4 gap-12">
-                    <div class="col-span-1 md:col-span-1">
-                        <div class="flex items-center gap-3 text-primary mb-6">
-                            <span class="material-symbols-outlined text-2xl">shopping_bag</span>
-                            <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">ShopModern</h2>
-                        </div>
-                        <p class="text-slate-500 text-sm leading-relaxed">
-                            Discover the latest in high-performance computing. We curate only the best technology for
-                            creators, gamers, and professionals.
-                        </p>
-                    </div>
-                    <div>
-                        <h4 class="font-bold mb-6">Shop</h4>
-                        <ul class="space-y-4 text-sm text-slate-500">
-                            <li><a class="hover:text-primary transition-colors" href="#">All Products</a></li>
-                            <li><a class="hover:text-primary transition-colors" href="#">New Arrivals</a></li>
-                            <li><a class="hover:text-primary transition-colors" href="#">Bestsellers</a></li>
-                            <li><a class="hover:text-primary transition-colors" href="#">Discounted</a></li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 class="font-bold mb-6">Company</h4>
-                        <ul class="space-y-4 text-sm text-slate-500">
-                            <li><a class="hover:text-primary transition-colors" href="#">About Us</a></li>
-                            <li><a class="hover:text-primary transition-colors" href="#">Contact</a></li>
-                            <li><a class="hover:text-primary transition-colors" href="#">Careers</a></li>
-                            <li><a class="hover:text-primary transition-colors" href="#">Privacy Policy</a></li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 class="font-bold mb-6">Support</h4>
-                        <ul class="space-y-4 text-sm text-slate-500">
-                            <li><a class="hover:text-primary transition-colors" href="#">Shipping Info</a></li>
-                            <li><a class="hover:text-primary transition-colors" href="#">Returns</a></li>
-                            <li><a class="hover:text-primary transition-colors" href="#">Help Center</a></li>
-                            <li><a class="hover:text-primary transition-colors" href="#">Terms of Service</a></li>
-                        </ul>
-                    </div>
-                </div>
-                <div
-                    class="max-w-[1440px] mx-auto px-4 md:px-10 mt-12 pt-8 border-t border-slate-100 dark:border-slate-900 flex flex-col md:flex-row justify-between items-center gap-4">
-                    <p class="text-xs text-slate-400">© 2026 ShopModern Inc. All rights reserved.</p>
-                    <div class="flex gap-6 text-slate-400">
-                        <span
-                            class="material-symbols-outlined text-xl cursor-pointer hover:text-primary">social_leaderboard</span>
-                        <span class="material-symbols-outlined text-xl cursor-pointer hover:text-primary">public</span>
-                        <span
-                            class="material-symbols-outlined text-xl cursor-pointer hover:text-primary">alternate_email</span>
-                    </div>
-                </div>
-            </footer>
+<body>
+    <header class="topbar store-topbar">
+        <div class="frame topbar-inner">
+            <a class="brand" href="/home"><span id="brand-mark" class="brand-mark" aria-hidden="true">W</span><span id="brand-name">White Label Shop</span></a>
+            <nav class="toolbar store-nav" aria-label="Điều hướng">
+                <a id="catalog-link" href="#catalog" hidden>Danh mục</a>
+                <a href="/home">Cửa hàng</a>
+                <a class="manage-link" href="/manage">Quản trị</a>
+                <button id="open-cart" class="cart-trigger" type="button" hidden><span class="bag-icon" aria-hidden="true"></span> Giỏ hàng <span id="cart-count" class="count">0</span></button>
+            </nav>
         </div>
-    </div>
-</body>
+    </header>
+    <main class="frame page store-page">
+        <section id="directory-heading" class="hero">
+            <h1 id="page-title">Cửa hàng laptop</h1>
+        </section>
+        <section id="shop-hero" class="shop-hero" hidden>
+            <img class="shop-hero-image" src="/assets/laptops/hero.jpg" alt="" width="1536" height="1024" fetchpriority="high">
+            <div class="shop-hero-copy">
+                <p id="shop-hero-name" class="shop-hero-name"></p>
+                <h1>Laptop đúng gu.<br><span>Mạnh đúng việc.</span></h1>
+                <p id="shop-description" hidden></p>
+                <a class="button hero-button" href="#catalog">Khám phá laptop</a>
+            </div>
+        </section>
+        <p id="page-status" class="status" role="status" aria-live="polite">Đang tải…</p>
+        <section id="shop-list" class="card-grid" aria-label="Danh sách cửa hàng" hidden></section>
+        <a id="empty-shop-action" class="button primary" href="/manage" hidden>Tạo cửa hàng</a>
 
+        <section id="catalog" class="store-catalog" aria-labelledby="catalog-title" hidden>
+            <div class="section-heading catalog-heading">
+                <h2 id="catalog-title">Danh mục laptop</h2>
+                <span id="product-count" class="muted"></span>
+            </div>
+            <form id="catalog-filters" class="catalog-filters" role="search" aria-label="Tìm kiếm và lọc laptop">
+                <label class="catalog-search"><span>Tìm kiếm</span><input name="q" type="search" maxlength="100" placeholder="Tên laptop hoặc thương hiệu"></label>
+                <label>Thương hiệu<select name="brand"><option value="">Tất cả</option></select></label>
+                <label>Khoảng giá<select name="budget"><option value="">Tất cả</option><option value="under-20">Dưới 20 triệu</option><option value="20-30">20–30 triệu</option><option value="over-30">Trên 30 triệu</option></select></label>
+                <label>Sắp xếp<select name="sort"><option value="newest">Mới nhất</option><option value="price-asc">Giá tăng dần</option><option value="price-desc">Giá giảm dần</option><option value="name">Tên A–Z</option></select></label>
+                <button class="catalog-reset" type="reset">Đặt lại</button>
+            </form>
+            <p id="catalog-status" class="status" role="status" aria-live="polite"></p>
+            <div id="product-list" class="product-grid"></div>
+            <nav id="catalog-pages" class="toolbar pagination" aria-label="Trang sản phẩm" hidden>
+                <button type="button" data-page="-1">Trước</button><span></span><button type="button" data-page="1">Tiếp</button>
+            </nav>
+        </section>
+    </main>
+    <footer class="store-footer" id="store-footer" hidden><div class="frame section-heading"><strong id="footer-brand"></strong><span id="preview-note" class="muted" hidden>Cửa hàng và đơn hàng dùng cho thử nghiệm.</span><a href="/manage">Quản trị cửa hàng</a></div></footer>
+    <div id="cart-feedback" class="cart-feedback" role="status" aria-live="polite" hidden></div>
+
+    <dialog id="product-dialog" class="dialog product-dialog" aria-labelledby="detail-title">
+        <div class="section-heading"><h2 id="detail-title"></h2><form method="dialog"><button>Đóng</button></form></div>
+        <p id="detail-status" class="status" role="status" aria-live="polite"></p>
+        <div id="detail-content" class="detail-content"></div>
+    </dialog>
+
+    <dialog id="cart-dialog" class="dialog cart-drawer" aria-labelledby="cart-title">
+        <div class="section-heading"><h2 id="cart-title">Giỏ hàng</h2><form method="dialog"><button>Đóng</button></form></div>
+        <p id="cart-status" class="status" role="status" aria-live="polite"></p>
+        <div id="cart-items" class="stack"></div>
+        <p id="cart-total" class="cart-total" hidden></p>
+        <form id="checkout" class="stack" hidden>
+            <h3>Thông tin giao hàng</h3>
+            <div class="form-grid">
+                <label>Họ tên<input name="customer_name" autocomplete="name" maxlength="100" required></label>
+                <label>Số điện thoại<input name="customer_phone" type="tel" autocomplete="tel" minlength="5" maxlength="32" required></label>
+            </div>
+            <label>Email<input name="customer_email" type="email" autocomplete="email" maxlength="100" required></label>
+            <label>Địa chỉ giao hàng<textarea name="shipping_address" autocomplete="street-address" maxlength="500" required></textarea></label>
+            <div class="payment-note"><strong>Thanh toán khi nhận hàng</strong><span class="muted">Số tiền hiển thị là tổng giá sản phẩm.</span></div>
+            <button class="primary" type="submit">Đặt hàng</button>
+        </form>
+    </dialog>
+</body>
 </html>

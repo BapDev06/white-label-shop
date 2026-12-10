@@ -2,9 +2,14 @@
   "name": "white-label-shop",
   "version": "1.0.0",
   "description": "Laptop Store là hệ thống website bán laptop cho phép nhiều cửa hàng công nghệ tạo website bán hàng riêng trên cùng một nền tảng backend.",
-  "main": "index.js",
+  "main": "backend/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "preview": "node database/preview.js",
+    "migrate": "node database/migrate.js",
+    "test": "node test/pages.test.js",
+    "test:integration": "node test/mysql.integration.js"
   },
   "keywords": [],
   "author": "",

@@ -1,38 +1,24 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-
 <head>
-    <meta charset="UTF-8">
-    <title>Register</title>
-
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tạo tài khoản · White Label Shop</title>
+    <link rel="stylesheet" href="/css/shop.css">
+    <script type="module" src="/js/account.mjs"></script>
 </head>
-
-<body>
-    <div class="card">
-        <div class="top-text center">WELCOME TO LAPTOP STORE</div>
-        <h1>Create Account</h1>
-        <div class="subtitle">Join us to buy laptops easier</div>
-
-        <form action="/register" method="POST">
-            <label>Full Name</label>
-            <input name="name" placeholder="Nguyen Van A" required>
-
-            <label>Email</label>
-            <input name="email" placeholder="you@gmail.com" required>
-
-            <label>Password</label>
-            <input type="password" name="password" placeholder="••••••••" required>
-
-            <button>Register</button>
+<body class="gate-page">
+    <main class="gate-card">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">W</span> White Label Shop</a>
+        <h1>Tạo tài khoản</h1>
+        <form data-auth="register" action="/register" method="post" class="stack">
+            <label>Họ tên<input name="name" autocomplete="name" maxlength="100" required></label>
+            <label>Email<input type="email" name="email" autocomplete="email" maxlength="100" required></label>
+            <label>Mật khẩu<input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required><small>Từ 8 đến 128 ký tự.</small></label>
+            <button class="primary" type="submit">Tạo tài khoản</button>
+            <p id="account-status" class="status" role="status" aria-live="polite"></p>
         </form>
-
-        <div class="links">
-            <a href="/login">Already have account?</a>
-            <a href="/">Back</a>
-        </div>
-    </div>
+        <div class="gate-links"><a href="/login">Đã có tài khoản?</a><a href="/home">Xem cửa hàng</a></div>
+    </main>
 </body>
-
 </html>
