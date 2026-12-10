@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="card">
+            <p class="portal">Welcome to Laptop Store</p>
+            <h1>Login</h1>
+            <p class="subtitle">Shop genuine laptops at the best prices</p>
+
+            <!-- ✅ FORM BẮT ĐẦU -->
+            <form id="loginForm">
+
+                <label>Email</label>
+                <input type="email" id="email" placeholder="you@gmail.com" required>
+
+                <label>Password</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+
+                <button type="submit">Login</button>
+
+                <p id="error" style="color:red; margin-top:10px;"></p>
+
+            </form>
+            <!-- ✅ FORM KẾT THÚC -->
+
+            <div class="links">
+                <a href="#">Forgot Password?</a>
+                <a href="#">Change Password</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+
+            const res = await fetch("/api/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                window.location.href = "/home";
+            } else {
+                document.getElementById("error").innerText = data.message;
+            }
+        });
+    </script>
+
+</body>
+
+</html>
