@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS coupons (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    shop_id INT UNSIGNED NOT NULL,
+    code VARCHAR(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    kind ENUM('percent', 'fixed') NOT NULL,
+    value INT UNSIGNED NOT NULL,
+    min_order INT UNSIGNED NOT NULL DEFAULT 0,
+    max_discount INT UNSIGNED NULL,
+    usage_limit INT UNSIGNED NULL,
+    used_count INT UNSIGNED NOT NULL DEFAULT 0,
+    expires_at DATETIME NULL,
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY coupons_code (shop_id, code),
+    FOREIGN KEY (shop_id) REFERENCES shops(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

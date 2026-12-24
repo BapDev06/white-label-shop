@@ -7,12 +7,9 @@
     <link rel="stylesheet" href="/css/shop.css">
     <script type="module" src="/js/manage.mjs"></script>
 </head>
-<body>
-    <header class="topbar"><div class="frame topbar-inner">
-        <a class="brand" href="/home"><span class="brand-mark" aria-hidden="true">W</span> White Label Shop</a>
-        <nav class="toolbar" aria-label="Tài khoản"><span id="account-name" class="muted"></span><button id="logout" type="button" hidden>Đăng xuất</button></nav>
-    </div></header>
-    <main class="frame page flow">
+<body data-page="manage">
+    <!-- site-header -->
+    <main id="main-content" class="frame page flow">
         <div class="section-heading hero"><h1>Quản trị cửa hàng</h1><button id="new-shop" class="primary" type="button" hidden>Tạo cửa hàng</button></div>
         <p id="manage-status" class="status" role="status" aria-live="polite">Đang tải…</p>
 
@@ -66,7 +63,15 @@
             </section>
 
             <section id="orders-panel" class="panel stack" hidden>
-                <div class="section-heading"><h2>Đơn hàng</h2><button id="refresh-orders" type="button">Tải lại</button></div>
+                <div class="section-heading"><h2>Đơn hàng <span id="order-count" class="count" hidden></span></h2><button id="refresh-orders" type="button">Tải lại</button></div>
+                <nav id="order-filters" class="toolbar order-filters" aria-label="Lọc trạng thái đơn hàng">
+                    <button type="button" data-order-status="" aria-pressed="true">Tất cả</button>
+                    <button type="button" data-order-status="pending" aria-pressed="false">Chờ xử lý</button>
+                    <button type="button" data-order-status="processing" aria-pressed="false">Đang xử lý</button>
+                    <button type="button" data-order-status="shipping" aria-pressed="false">Đang giao</button>
+                    <button type="button" data-order-status="completed" aria-pressed="false">Hoàn tất</button>
+                    <button type="button" data-order-status="cancelled" aria-pressed="false">Đã hủy</button>
+                </nav>
                 <p id="orders-status" class="status" role="status" aria-live="polite"></p>
                 <div id="manage-orders" class="stack"></div>
                 <nav id="order-pages" class="toolbar pagination" aria-label="Trang đơn hàng" hidden>
@@ -83,11 +88,26 @@
                     </div>
                     <label>Đường dẫn logo<input name="logo_url" maxlength="1024" placeholder="https://…"></label>
                     <label>Mô tả<textarea name="description" maxlength="500"></textarea></label>
+                    <fieldset class="branding-settings stack">
+                        <legend>Đầu trang</legend>
+                        <label>Thông báo đầu trang<input name="header_message" maxlength="140" placeholder="Thông báo giao hàng, ưu đãi hoặc lời chào"></label>
+                        <label>Hotline công khai<input name="contact_phone" type="tel" maxlength="32" placeholder="Số điện thoại cửa hàng"><small>Hiển thị ở cả đầu trang và chân trang.</small></label>
+                    </fieldset>
+                    <fieldset class="branding-settings stack">
+                        <legend>Chân trang</legend>
+                        <div class="form-grid">
+                            <label>Email liên hệ<input name="contact_email" type="email" maxlength="100"></label>
+                            <label>Giờ mở cửa<input name="opening_hours" maxlength="140"></label>
+                        </div>
+                        <label>Địa chỉ cửa hàng<textarea name="contact_address" maxlength="300"></textarea></label>
+                        <label>Liên kết mạng xã hội<input name="social_url" type="url" maxlength="500" placeholder="https://…"></label>
+                    </fieldset>
                     <div><button class="primary" type="submit">Lưu giao diện</button></div>
                     <p id="branding-status" class="status" role="status" aria-live="polite"></p>
                 </form>
             </section>
         </section>
     </main>
+    <!-- site-footer -->
 </body>
 </html>

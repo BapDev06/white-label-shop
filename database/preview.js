@@ -1,4 +1,5 @@
 const { once } = require("node:events");
+const { randomUUID } = require("node:crypto");
 const mysql = require("mysql2/promise");
 const { createPool, getDatabaseOptions } = require("../backend/config/db");
 const { createApp } = require("../backend/server");
@@ -6,22 +7,13 @@ const { hashPassword } = require("../backend/lib/password");
 const User = require("../backend/models/User");
 const Shop = require("../backend/models/Shop");
 const Product = require("../backend/models/Product");
+const Coupon = require("../backend/models/Coupon");
+const { shops, customers, comments } = require("./demo-data");
 const { migrate } = require("./migrate");
 
-const schema = "white_label_shop_preview";
-const slug = "nexa";
-const storefrontPath = `/shop/${slug}?preview=1`;
-const account = { name: "Quản trị Nexa", email: "demo@nexa.test", password: "NexaDemo!2026" };
-const catalog = [
-  ["Nexa Studio 15", "Nexa", 28990000, 9, "studio", "Core Ultra 7 · RAM 32 GB · SSD 1 TB", "Màn hình 15,6 inch, độ phân giải 2,8K. Dành cho dựng nội dung và làm việc đa nhiệm."],
-  ["Orion Pro 14", "Orion", 18990000, 12, "pro", "Core 7 · RAM 16 GB · SSD 512 GB", "Bàn phím hành trình sâu và thiết kế gọn nhẹ cho văn phòng, học tập và làm việc từ xa."],
-  ["Vanta Gaming 16", "Vanta", 32990000, 7, "gaming", "Ryzen 7 · RTX 4060 · RAM 16 GB", "Màn hình 16 inch 165 Hz, hệ thống tản nhiệt kép và bàn phím tích hợp đèn nền."],
-  ["Nexa Air 13", "Nexa", 16990000, 15, "air", "Core 5 · RAM 16 GB · SSD 512 GB", "Mỏng nhẹ cho học tập, làm việc và di chuyển hằng ngày. Màn hình 13,3 inch Full HD."],
-  ["Orion Work 14", "Orion", 14990000, 10, "pro", "Core 5 · RAM 8 GB · SSD 512 GB", "Trang bị cổng HDMI và USB-C. Thiết kế thực dụng cho nhu cầu văn phòng."],
-  ["Vanta Edge 15", "Vanta", 25990000, 5, "gaming", "Ryzen 5 · RTX 4050 · RAM 16 GB", "Laptop hiệu năng cao với màn hình 15,6 inch 144 Hz, phù hợp game và dựng video."],
-  ["Nexa Creator 15", "Nexa", 35990000, 4, "studio", "Core Ultra 9 · RAM 32 GB · SSD 1 TB", "Màn hình độ phân giải cao và dung lượng lưu trữ cho tài liệu đồ họa, ảnh và video."],
-  ["Nexa Air 13 SE", "Nexa", 13990000, 8, "air", "Core 3 · RAM 8 GB · SSD 256 GB", "Thiết bị nhỏ gọn cho lớp học, soạn thảo tài liệu và lướt web."]
-];
+const schema = "white_label_shop_demo";
+const password = "NexaDemo!2026";
+const owner = { name: "Quản trị thử nghiệm", email: "demo@nexa.test" };
 
 function previewAddress(port) {
   return `http://127.0.0.1:${port}`;
@@ -29,45 +21,84 @@ function previewAddress(port) {
 
 async function reportRunningPreview(port) {
   if (port === 0) return false;
-
-  let response;
   try {
-    response = await fetch(previewAddress(port), { redirect: "manual", signal: AbortSignal.timeout(1000) });
+    const response = await fetch(`${previewAddress(port)}/api/config`, { signal: AbortSignal.timeout(1000) });
+    if (!(await response.json()).preview) return false;
   } catch {
     return false;
   }
-  await response.body?.cancel();
-  if (response.status !== 302 || response.headers.get("location") !== storefrontPath) return false;
-
-  console.log(`Bản thử đang chạy. Mở ${previewAddress(port)}${storefrontPath} trong trình duyệt.`);
+  console.log(`Bản thử đang chạy. Mở ${previewAddress(port)} trong trình duyệt.`);
   return true;
 }
 
+/** Small deterministic generator, so every fresh demo database looks the same. */
+function randomSource(seed) {
+  let state = seed;
+  return (limit) => {
+    state = (state * 1103515245 + 12345) % 2147483648;
+    return Math.floor(state / 2147483648 * limit);
+  };
+}
+
+async function seedOrders(db, shop, products, buyers, count, random) {
+  const reviewed = new Set();
+  for (let index = 0; index < count; index += 1) {
+    // Orders spread over 60 days and lean towards recent ones.
+    const age = Math.floor(60 * (1 - Math.sqrt((index + 1) / count)));
+    const createdAt = new Date(Date.now() - age * 86_400_000 - (random(9) + 1) * 3_600_000);
+    const buyer = buyers[random(buyers.length)];
+    const product = products[Math.min(random(products.length), random(products.length))];
+    const status = age > 5 ? (random(12) === 0 ? "cancelled" : "completed") : ["pending", "processing", "shipping", "completed"][random(4)];
+    const method = random(3) === 0 ? "bank_transfer" : "cod";
+    const paid = status === "completed" || (method === "bank_transfer" && ["processing", "shipping"].includes(status));
+    const [{ insertId: orderId }] = await db.execute(`
+      INSERT INTO orders (shop_id, user_id, checkout_key, request_hash, customer_name, customer_email, customer_phone, shipping_address,
+                          total_price, status, payment_method, payment_status, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `, [shop.id, buyer.id, randomUUID(), "0".repeat(64), buyer.name, buyer.email, "0900000000", "Địa chỉ thử nghiệm", product.price, status, method, paid ? "paid" : "unpaid", createdAt]);
+    await db.execute("INSERT INTO order_items (shop_id, order_id, product_id, product_name, unit_price, quantity) VALUES (?, ?, ?, ?, ?, 1)", [shop.id, orderId, product.id, product.name, product.price]);
+
+    const pair = `${buyer.id}:${product.id}`;
+    if (status === "completed" && !reviewed.has(pair)) {
+      reviewed.add(pair);
+      const unused = comments.filter((entry) => !reviewed.has(`${product.id}:${entry[1]}`));
+      const [rating, comment] = unused[random(unused.length)];
+      reviewed.add(`${product.id}:${comment}`);
+      await db.execute("INSERT INTO reviews (shop_id, product_id, user_id, rating, comment, created_at) VALUES (?, ?, ?, ?, ?, ?)", [shop.id, product.id, buyer.id, rating, comment, new Date(createdAt.getTime() + 7_200_000)]);
+    }
+  }
+}
+
+/** Fills an empty demo database. Later runs keep whatever was changed while trying the app. */
 async function seed(pool) {
   const db = await pool.getConnection();
   try {
-    const [[{ locked }]] = await db.query("SELECT GET_LOCK('white-label-shop:preview-catalog', 10) AS locked");
-    if (locked !== 1) throw new Error("Không thể khóa catalog thử nghiệm.");
+    const [[{ locked }]] = await db.query("SELECT GET_LOCK('white-label-shop:demo-data', 10) AS locked");
+    if (locked !== 1) throw new Error("Không thể khóa dữ liệu thử nghiệm.");
     try {
+      if (await User.findByEmail(db, owner.email)) return;
       await db.beginTransaction();
-      const owner = await User.findByEmail(db, account.email) ?? await User.createUser(db, {
-        ...account, passwordHash: await hashPassword(account.password)
-      });
-      if (!await Shop.find(db, slug)) {
-        const shop = await Shop.create(db, owner.id, {
-          slug, name: "Nexa", description: "Laptop cho công việc, sáng tạo và chơi game. Tìm cấu hình phù hợp với ngân sách của bạn.",
-          logoUrl: null, accent: "#5058ee"
-        });
-        for (const [name, brand, price, stock, shot, specifications, description] of [...catalog].reverse()) {
-          await Product.create(db, shop.id, { name, brand, price, stock, specifications, description, imageUrl: `/assets/laptops/catalog.jpg#${shot}` });
+      const passwordHash = await hashPassword(password);
+      const { id: ownerId } = await User.createUser(db, { ...owner, passwordHash });
+      const buyers = [];
+      for (const customer of customers) buyers.push(await User.createUser(db, { ...customer, passwordHash }));
+      const random = randomSource(20261225);
+      for (const { products, coupons, orders, ...details } of shops) {
+        const shop = await Shop.create(db, ownerId, { logoUrl: null, ...details });
+        const created = [];
+        // The first product in the list should be the newest one in the store.
+        for (const product of [...products].reverse()) created.unshift(await Product.create(db, shop.id, product));
+        for (const [code, kind, value, minOrder, maxDiscount, usageLimit] of coupons) {
+          await Coupon.create(db, shop.id, { code, kind, value, minOrder, maxDiscount, usageLimit, expiresAt: null });
         }
+        await seedOrders(db, shop, created, buyers, orders, random);
       }
       await db.commit();
     } catch (error) {
       await db.rollback();
       throw error;
     } finally {
-      await db.query("SELECT RELEASE_LOCK('white-label-shop:preview-catalog')");
+      await db.query("SELECT RELEASE_LOCK('white-label-shop:demo-data')");
     }
   } finally {
     db.release();
@@ -94,11 +125,11 @@ async function main() {
   try {
     await migrate(pool);
     await seed(pool);
-    const server = createApp(pool, { previewShop: slug }).listen(port, "127.0.0.1");
+    const server = createApp(pool, { preview: true }).listen(port, "127.0.0.1");
     await once(server, "listening");
     const address = previewAddress(server.address().port);
-    console.log(`Cửa hàng thử nghiệm: ${address}${storefrontPath}`);
-    console.log(`Quản trị: ${address}/manage  |  ${account.email}  |  ${account.password}`);
+    console.log(`Bản thử: ${address}`);
+    console.log(`Chủ cửa hàng: ${owner.email}  |  Khách hàng: ${customers[0].email}  |  Mật khẩu chung: ${password}`);
   } catch (error) {
     await pool.end();
     if (error.code === "EADDRINUSE") {

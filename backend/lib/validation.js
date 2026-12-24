@@ -22,6 +22,19 @@ function integer(value, label, min, max) {
   return result;
 }
 
+function optionalInteger(value, label, min, max) {
+  return value == null || value === "" ? null : integer(value, label, min, max);
+}
+
+function optionalDecimal(value, label, min, max) {
+  if (value == null || value === "") return null;
+  const result = Number(value);
+  if (!["string", "number"].includes(typeof value) || !Number.isFinite(result) || result < min || result > max) {
+    throw new HttpError(400, `${label} phải là số từ ${min} đến ${max}.`);
+  }
+  return result;
+}
+
 function id(value) {
   return integer(value, "Mã", 1, 4294967295);
 }
@@ -38,6 +51,7 @@ function imageUrl(value) {
   const result = text(value, "Đường dẫn ảnh", { min: 0, max: 1024 });
   if (!result) return null;
   if (/^\/assets\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:avif|jpe?g|png|webp)(?:#[a-z0-9-]+)?$/i.test(result)) return result;
+  if (/^\/uploads\/[a-f0-9-]{36}\.(?:jpg|png|webp)$/.test(result)) return result;
 
   try {
     const url = new URL(result);
@@ -48,4 +62,4 @@ function imageUrl(value) {
   throw new HttpError(400, "Hãy nhập URL HTTP, HTTPS hoặc đường dẫn ảnh trong /assets/.");
 }
 
-module.exports = { HttpError, text, integer, id, email, imageUrl };
+module.exports = { HttpError, text, integer, optionalInteger, optionalDecimal, id, email, imageUrl };

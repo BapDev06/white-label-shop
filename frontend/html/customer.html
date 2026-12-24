@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tài khoản · White Label Shop</title>
+    <link rel="stylesheet" href="/css/shop.css">
+    <script type="module" src="/js/customer.mjs"></script>
+</head>
+<body data-page="customer">
+    <!-- site-header -->
+    <main id="main-content" class="frame page customer-page">
+        <div class="customer-heading">
+            <h1>Tài khoản của tôi</h1>
+            <p id="customer-identity" class="muted"></p>
+        </div>
+        <nav class="customer-nav toolbar" aria-label="Nội dung tài khoản" hidden>
+            <button type="button" data-view="orders" aria-pressed="true">Đơn hàng</button>
+            <button type="button" data-view="favorites" aria-pressed="false">Yêu thích</button>
+        </nav>
+        <section class="stack" aria-labelledby="customer-title">
+            <div class="section-heading"><h2 id="customer-title">Đơn hàng của tôi</h2><button id="customer-refresh" type="button" hidden>Làm mới</button></div>
+            <p id="customer-status" class="status" role="status" aria-live="polite">Đang tải…</p>
+            <div id="customer-content" class="customer-orders"></div>
+            <a id="customer-browse" class="button primary" href="/" data-site-home hidden>Khám phá laptop</a>
+            <nav id="customer-pages" class="toolbar pagination" aria-label="Chuyển trang" hidden>
+                <button type="button" data-page="-1">Trước</button><span></span><button type="button" data-page="1">Tiếp</button>
+            </nav>
+        </section>
+    </main>
+    <!-- site-footer -->
+</body>
+</html>

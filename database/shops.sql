@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS shops (
     description VARCHAR(500) NOT NULL DEFAULT '',
     logo_url VARCHAR(1024) NULL,
     accent CHAR(7) NOT NULL DEFAULT '#2563eb',
+    public_details JSON NULL,
+    payment_details JSON NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (owner_id) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -1,12 +1,18 @@
 import { $, api, formData, notice } from "./ui.mjs";
+import { siteHome, siteLink, siteSlug } from "./site-shell.mjs";
 
 const form = $("[data-auth]");
 const status = $("#account-status");
 const params = new URLSearchParams(location.search);
-const manage = params.get("next") === "manage";
+const next = params.get("next");
+const destination = next === "manage" || next === "account"
+  ? `/${next}`
+  : /^\/shop\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\?[a-z0-9=&%-]+)?$/i.test(next ?? "") ? next : null;
+const onward = destination ? `&next=${encodeURIComponent(next)}` : "";
 
 if (params.get("registered") === "1") notice(status, "Đã tạo tài khoản. Bạn có thể đăng nhập.");
-if (manage && form.dataset.auth === "login") $("a[href='/register']").href = "/register?next=manage";
+const alternate = form.dataset.auth === "login" ? "/register" : "/login";
+$("[data-auth-alternate]").href = siteLink(onward ? `${alternate}?${onward.slice(1)}` : alternate);
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -16,9 +22,9 @@ form.addEventListener("submit", async (event) => {
   try {
     await api(`/api/${form.dataset.auth}`, { method: "POST", body: formData(form) });
     if (form.dataset.auth === "register") {
-      location.assign(manage ? "/login?registered=1&next=manage" : "/login?registered=1");
+      location.assign(siteLink(`/login?registered=1${onward}`));
     } else {
-      location.assign(manage ? "/manage" : "/home");
+      location.assign(siteLink(destination ?? (siteSlug ? siteHome() : "/home")));
     }
   } catch (error) {
     notice(status, error.message, true);

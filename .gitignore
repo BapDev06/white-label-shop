@@ -5,3 +5,6 @@ backend/config/db.local.json
 !.env.example
 npm-debug.log*
 coverage/
+
+client/dist/
+uploads/

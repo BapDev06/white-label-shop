@@ -1,4 +1,6 @@
-import { $, api, button, formData, make, money, notice, pages } from "./ui.mjs";
+import { $, api, button, formData, make, money, notice, pages, productPicture } from "./ui.mjs";
+import { createComparison } from "./compare.mjs";
+import { getSiteShop, siteLink } from "./site-shell.mjs";
 
 const slug = location.pathname.split("/")[2];
 const shopApi = `/api/shops/${encodeURIComponent(slug ?? "")}`;
@@ -9,6 +11,10 @@ const pagination = $("#catalog-pages");
 const cart = $("#cart-dialog");
 const checkout = $("#checkout");
 const cartStatus = $("#cart-status");
+const details = new URLSearchParams(location.search);
+const favoriteChanges = new Map();
+const favoritePending = new Set();
+const comparison = slug ? createComparison(slug, shopApi, detail, showCartFeedback) : null;
 let page = 1;
 let catalogRequest;
 let detailRequest;
@@ -17,6 +23,9 @@ let feedbackTimer;
 let basket = readBasket();
 let checkingOut = false;
 let refreshingCart = false;
+let viewer;
+let deliveryOpen = false;
+let receipt;
 
 function readBasket() {
   try {
@@ -37,28 +46,55 @@ function saveBasket() {
   $("#cart-count").textContent = basket.items.reduce((sum, item) => sum + item.quantity, 0);
 }
 
-function picture(product) {
-  const wrapper = make("div", "product-image");
-  if (!product.image_url) {
-    wrapper.append(make("span", "laptop-art"));
-  } else {
-    const image = make("img");
-    const url = new URL(product.image_url, location.origin);
-    if (url.origin === location.origin && url.pathname === "/assets/laptops/catalog.jpg" && ["air", "gaming", "pro", "studio"].includes(url.hash.slice(1))) {
-      wrapper.dataset.shot = url.hash.slice(1);
-      url.hash = "";
+function loginLink(params = {}) {
+  if (!slug) return "/login?next=account";
+  const query = new URLSearchParams(params);
+  if (details.has("preview")) query.set("preview", "1");
+  const suffix = query.size ? `?${query}` : "";
+  return siteLink(`/login?next=${encodeURIComponent(`${location.pathname}${suffix}`)}`);
+}
+
+function renderFavorite(control, product) {
+  const saved = favoriteChanges.get(product.id) ?? Boolean(product.favorite);
+  control.textContent = saved ? "♥" : "♡";
+  control.setAttribute("aria-pressed", String(saved));
+  control.setAttribute("aria-label", `${saved ? "Bỏ yêu thích" : "Lưu yêu thích"} ${product.name}`);
+  control.disabled = favoritePending.has(product.id);
+}
+
+function favoriteButton(product) {
+  const favorite = button("", async () => {
+    if (!viewer) return location.assign(loginLink({ product: product.id }));
+    if (favoritePending.has(product.id)) return;
+    const save = !(favoriteChanges.get(product.id) ?? Boolean(product.favorite));
+    const update = () => {
+      for (const control of document.querySelectorAll(`[data-favorite-id='${product.id}']`)) renderFavorite(control, product);
+    };
+    favoritePending.add(product.id);
+    update();
+    try {
+      await api(`${shopApi}/products/${product.id}/favorite`, { method: save ? "PUT" : "DELETE" });
+      favoriteChanges.set(product.id, save);
+      const message = save ? "Đã lưu vào yêu thích." : "Đã bỏ khỏi yêu thích.";
+      if ($("#product-dialog").open) notice($("#detail-status"), message);
+      else showCartFeedback(message);
+    } catch (error) {
+      if (error.status === 401) return location.assign(loginLink({ product: product.id }));
+      if ($("#product-dialog").open) notice($("#detail-status"), error.message, true);
+      else showCartFeedback(error.message, true);
+    } finally {
+      favoritePending.delete(product.id);
+      update();
     }
-    image.src = url.href;
-    image.alt = product.name;
-    image.loading = "lazy";
-    image.addEventListener("error", () => wrapper.replaceChildren(make("span", "laptop-art")), { once: true });
-    wrapper.append(image);
-  }
-  return wrapper;
+  }, "favorite-button");
+  favorite.dataset.favoriteId = product.id;
+  renderFavorite(favorite, product);
+  return favorite;
 }
 
 function card(product) {
   const article = make("article", "product-card");
+  const media = make("div", "card-media");
   const content = make("div", "product-content");
   const heading = make("h3");
   heading.append(button(product.name, () => detail(product.id), "text-button"));
@@ -68,11 +104,14 @@ function card(product) {
   add.disabled = !product.stock;
   const art = button("", () => detail(product.id), "product-photo-button");
   art.setAttribute("aria-label", `Xem ${product.name}`);
-  art.append(picture(product));
+  art.append(productPicture(product));
+  media.append(art, favoriteButton(product));
+  const actions = make("div", "product-actions");
+  actions.append(add, comparison.control(product));
   content.append(make("p", "product-brand", product.brand), heading);
   if (product.specifications) content.append(make("p", "product-specs muted", product.specifications));
-  content.append(price, add);
-  article.append(art, content);
+  content.append(price, actions);
+  article.append(media, content);
   return article;
 }
 
@@ -98,8 +137,10 @@ async function detail(id) {
     information.append(make("p", "product-brand", product.brand), make("strong", "price", money(product.price)));
     if (product.description) information.append(make("p", "description", product.description));
     if (product.specifications) information.append(make("h3", "", "Thông số"), make("p", "description muted", product.specifications));
-    information.append(add);
-    container.replaceChildren(picture(product), information);
+    const actions = make("div", "toolbar detail-actions");
+    actions.append(add, comparison.control(product), favoriteButton(product));
+    information.append(actions);
+    container.replaceChildren(productPicture(product, true), information);
   } catch (error) {
     if (request.signal.aborted) return;
     container.replaceChildren(make("p", "error", error.message));
@@ -184,6 +225,7 @@ function addToCart(product) {
 function renderCart() {
   const items = $("#cart-items");
   items.replaceChildren();
+  items.hidden = deliveryOpen || Boolean(receipt);
   let invalidQuantity = false;
   for (const item of basket.items) {
     const { product, quantity } = item;
@@ -201,7 +243,7 @@ function renderCart() {
     input.value = quantity;
     input.disabled = checkingOut || refreshingCart || !product.stock;
     input.addEventListener("change", () => {
-      item.quantity = Math.max(1, Math.min(Number(input.value) || 1, Number(input.max)));
+      item.quantity = Math.max(1, Math.min(Math.trunc(Number(input.value)) || 1, Number(input.max)));
       updateBasket();
     });
     label.append(input);
@@ -219,8 +261,17 @@ function renderCart() {
   const total = $("#cart-total");
   total.hidden = empty;
   total.textContent = `Tổng tiền ${money(basketTotal())}`;
-  checkout.hidden = empty;
-  $("button[type='submit']", checkout).disabled = invalidQuantity || checkingOut || refreshingCart;
+  $("#cart-title").textContent = receipt ? "Đặt hàng thành công" : deliveryOpen && !empty ? "Thanh toán" : "Giỏ hàng";
+  const next = $("#cart-next");
+  next.hidden = empty || deliveryOpen;
+  const disabled = invalidQuantity || checkingOut || refreshingCart;
+  next.disabled = disabled;
+  checkout.hidden = empty || !deliveryOpen;
+  $("button[type='submit']", checkout).disabled = disabled;
+  $("#cart-back").disabled = checkingOut;
+  const receiptLink = $("#cart-receipt");
+  receiptLink.hidden = !receipt || !viewer;
+  if (receipt) receiptLink.href = siteLink(`/account#order-${receipt.id}`);
 }
 
 async function refreshCart() {
@@ -265,9 +316,12 @@ checkout.addEventListener("submit", async (event) => {
       ...formData(checkout),
       checkout_key: basket.key,
       expected_total: basketTotal(),
+      account_checkout: Boolean(viewer),
       items: basket.items.map(({ product, quantity }) => ({ product_id: product.id, quantity }))
     };
     const { order } = await api(`${shopApi}/orders`, { method: "POST", body });
+    receipt = order;
+    deliveryOpen = false;
     basket = { key: null, items: [] };
     saveBasket();
     checkout.reset();
@@ -278,6 +332,7 @@ checkout.addEventListener("submit", async (event) => {
   } catch (error) {
     notice(cartStatus, error.message, true);
     if (error.status === 409) await refreshCart();
+    if (error.status === 401) $("#checkout-account-note").hidden = false;
   } finally {
     checkingOut = false;
     renderCart();
@@ -299,7 +354,7 @@ filters.elements.q.addEventListener("input", () => {
   searchTimer = setTimeout(applyFilters, 220);
 });
 filters.addEventListener("change", (event) => {
-  if (event.target.tagName === "SELECT") applyFilters();
+  if (event.target.tagName === "SELECT" || event.target.name === "budget") applyFilters();
 });
 filters.addEventListener("reset", () => setTimeout(applyFilters, 0));
 $("#product-dialog").addEventListener("close", () => detailRequest?.abort());
@@ -308,13 +363,52 @@ pagination.addEventListener("click", (event) => {
   page += Number(event.target.dataset.page);
   loadProducts();
 });
-$("#open-cart").addEventListener("click", () => {
+function openCart() {
   $("#cart-feedback").hidden = true;
-  if (!checkingOut && !refreshingCart) notice(cartStatus);
+  if (!checkingOut && !refreshingCart) {
+    receipt = null;
+    deliveryOpen = false;
+    notice(cartStatus);
+  }
   cart.showModal();
   if (checkingOut || refreshingCart) renderCart();
   else refreshCart();
+}
+
+function prefillCheckout() {
+  if (!viewer) return;
+  if (!checkout.elements.customer_name.value) checkout.elements.customer_name.value = viewer.name ?? "";
+  if (!checkout.elements.customer_email.value) checkout.elements.customer_email.value = viewer.email;
+}
+
+$("#open-cart").addEventListener("click", openCart);
+$("#cart-next").addEventListener("click", () => {
+  deliveryOpen = true;
+  prefillCheckout();
+  renderCart();
+  checkout.elements.customer_name.focus();
 });
+$("#cart-back").addEventListener("click", () => {
+  deliveryOpen = false;
+  renderCart();
+  $("#cart-next").focus();
+});
+
+async function loadViewer() {
+  const link = $("#store-account");
+  link.href = loginLink();
+  link.textContent = "Đăng nhập";
+  $("#checkout-login").href = loginLink({ cart: "1" });
+  try {
+    ({ user: viewer } = await api("/api/me"));
+    link.href = siteLink("/account");
+    link.textContent = "Tài khoản";
+    $("#checkout-account-note").hidden = true;
+    prefillCheckout();
+  } catch {
+    // Guests can still browse and place an order.
+  }
+}
 
 async function loadDirectory() {
   const { shops } = await api("/api/shops");
@@ -335,34 +429,24 @@ async function loadDirectory() {
 }
 
 async function loadShop() {
-  const { shop } = await api(shopApi);
+  const [shop] = await Promise.all([getSiteShop(), loadViewer()]);
+  if (!shop) throw new Error("Không tìm thấy cửa hàng.");
   const description = $("#shop-description");
-  const logo = $("#brand-mark");
-  document.documentElement.style.setProperty("--brand", shop.accent);
-  document.title = `${shop.name} · White Label Shop`;
+  document.title = `${shop.name} · Cửa hàng laptop`;
   $("#directory-heading").hidden = true;
   $("#shop-hero").hidden = false;
   $("#shop-hero-name").textContent = shop.name;
-  $("#brand-name").textContent = shop.name;
   description.textContent = shop.description;
   description.hidden = !shop.description;
-  logo.textContent = shop.name.slice(0, 1).toUpperCase();
-  if (shop.logo_url) {
-    const image = make("img");
-    image.src = shop.logo_url;
-    image.alt = "";
-    image.addEventListener("error", () => image.remove(), { once: true });
-    logo.append(image);
-  }
   $("#catalog").hidden = false;
   $("#catalog-link").hidden = false;
   $("#open-cart").hidden = false;
-  $("#store-footer").hidden = false;
-  $("#footer-brand").textContent = shop.name;
-  $("#preview-note").hidden = !new URLSearchParams(location.search).has("preview");
   notice($("#page-status"));
   saveBasket();
   await loadProducts();
+  const product = Number(details.get("product"));
+  if (details.has("cart")) openCart();
+  else if (Number.isSafeInteger(product) && product > 0) detail(product);
 }
 
-(slug ? loadShop() : loadDirectory()).catch((error) => notice($("#page-status"), error.message, true));
+(slug ? loadShop() : Promise.all([loadDirectory(), loadViewer()])).catch((error) => notice($("#page-status"), error.message, true));
