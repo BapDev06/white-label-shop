@@ -6,7 +6,6 @@ import { shopPath } from "../lib/api.js";
 import { shortMoney, specLine } from "../lib/format.js";
 import { useRequest, useTitle } from "../lib/hooks.js";
 import { priorities, purposes } from "../lib/purposes.js";
-import { useSession } from "../lib/session.jsx";
 import { useShop } from "../lib/shop.jsx";
 
 const MIN = 10;
@@ -32,7 +31,6 @@ function Match({ match: { product, score, reasons, cautions }, first }) {
 
 export function Advisor() {
   const { shop, base, setChatOpen } = useShop();
-  const { config } = useSession();
   const [params, setParams] = useSearchParams();
   useTitle(`Tư vấn chọn máy · ${shop.name}`);
   const purpose = purposes.some(({ id }) => id === params.get("purpose")) ? params.get("purpose") : null;
@@ -68,12 +66,10 @@ export function Advisor() {
               {priorities.map(([id, label]) => <label key={id}><input type="radio" name="priority" checked={priority === id} onChange={() => update({ priority: id })} />{label}</label>)}
             </div>
           </fieldset>
-          {config.ai_advisor && (
-            <div className="advisor-chat-link">
-              <p>Nhu cầu của bạn khó gói gọn trong vài lựa chọn?</p>
-              <button type="button" className="button" onClick={() => setChatOpen(true)}><MessageCircle size={18} aria-hidden="true" />Hỏi trợ lý AI</button>
-            </div>
-          )}
+          <div className="advisor-chat-link">
+            <p>Muốn mô tả nhu cầu bằng lời của bạn?</p>
+            <button type="button" className="button" onClick={() => setChatOpen(true)}><MessageCircle size={18} aria-hidden="true" />Hỏi trợ lý ảo</button>
+          </div>
         </form>
         <div className="advisor-results" aria-live="polite" aria-busy={loading}>
           {!purpose && <EmptyState title="Chọn nhu cầu để xem gợi ý"><p className="muted">Kết quả cập nhật ngay khi bạn thay đổi lựa chọn.</p></EmptyState>}

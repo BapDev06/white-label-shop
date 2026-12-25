@@ -3,7 +3,6 @@ const { test } = require("node:test");
 const { parseSpecifications } = require("../backend/lib/specs");
 const { checksum, vietQr, transferDetails } = require("../backend/lib/vietqr");
 const { purposeScores, recommend } = require("../backend/lib/advisor");
-const { createAssistant, mentionedProducts } = require("../backend/lib/assistant");
 const Coupon = require("../backend/models/Coupon");
 const { shops } = require("../database/demo-data");
 
@@ -57,29 +56,4 @@ test("the advisor ranks laptops by use case and budget", () => {
   // Every demo gaming laptop should score higher for games than an office laptop does.
   const score = ({ cpu, gpu, ramGb, screenInch, refreshHz }) => purposeScores({ cpu, gpu, ram_gb: ramGb, screen_inch: screenInch, refresh_hz: refreshHz }).find(({ id }) => id === "gaming").score;
   assert.ok(score(shops[1].products[0]) > score(shops[0].products[1]) + 20);
-});
-
-test("the AI assistant sends the catalog and returns only products that exist", async () => {
-  let request;
-  const client = { beta: { messages: { stream(body) {
-    request = body;
-    const listeners = [];
-    return {
-      on(event, listener) { listeners.push(listener); return this; },
-      async finalMessage() {
-        for (const part of ["Bạn nên chọn [[", "2]] nhé. ", "[[999]]"]) for (const listener of listeners) listener(part);
-        return { stop_reason: "end_turn" };
-      }
-    };
-  } } } };
-  const products = [laptop(1), laptop(2, { name: "Orion Pro" })];
-  let streamed = "";
-  const result = await createAssistant({ client, model: "claude-opus-5-6" }).reply({
-    shop: { name: "Nexa" }, products, total: 2, messages: [{ role: "user", content: "Máy học lập trình" }], onText: (text) => { streamed += text; }
-  });
-  assert.equal(streamed, "Bạn nên chọn [[2]] nhé. [[999]]");
-  assert.deepEqual(result.products.map(({ id }) => id), [2]);
-  assert.match(request.system[0].text, /\[2\] Orion Pro/);
-  assert.equal(request.fallbacks, "default");
-  assert.deepEqual(mentionedProducts("không có thẻ", products), []);
 });

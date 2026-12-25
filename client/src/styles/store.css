@@ -245,16 +245,17 @@
 .transfer dd { display: flex; align-items: center; gap: 0.35rem; font-weight: 500; overflow-wrap: anywhere; }
 .transfer .icon-button { inline-size: 34px; block-size: 34px; }
 
-/* AI assistant */
+/* Virtual assistant */
 .chat-launcher { position: fixed; inset: auto 1.25rem 1.25rem auto; z-index: 14; display: inline-flex; align-items: center; gap: 0.55rem; min-block-size: 52px; padding-inline: 1.3rem; border: 0; border-radius: 999px; background: var(--brand); color: var(--on-brand); font-weight: 500; box-shadow: var(--shadow); }
 .chat { position: fixed; inset: auto 1.25rem 1.25rem auto; z-index: 30; display: grid; grid-template-rows: auto 1fr auto; inline-size: min(100% - 2.5rem, 400px); block-size: min(620px, 100dvh - 7rem); overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); }
 .chat > header { display: flex; align-items: center; padding: 0.9rem 0.75rem 0.9rem 1.25rem; border-block-end: 1px solid var(--line); }
 .chat > header > div { margin-inline-end: auto; }
 .chat h2 { font-size: 1.05rem; }
-.chat-log { display: flex; flex-direction: column; gap: 0.8rem; padding: 1.1rem 1.25rem; overflow-y: auto; overscroll-behavior: contain; }
-.chat-intro { display: grid; gap: 0.55rem; justify-items: start; }
-.chat-intro button { padding: 0.55rem 0.95rem; border: 1px solid var(--line); border-radius: 16px; background: none; text-align: start; }
-.chat-intro button:hover { background: var(--sunken); }
+.chat-log { position: relative; display: flex; flex-direction: column; gap: 0.8rem; padding: 1.1rem 1.25rem; overflow-y: auto; overscroll-behavior: contain; }
+.chat-suggestions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chat-suggestions button { padding: 0.45rem 0.9rem; border: 1px solid var(--brand-line); border-radius: 999px; background: none; color: var(--brand-text); font-size: 0.925rem; text-align: start; }
+.chat-suggestions button:hover { background: var(--brand-soft); }
+.chat-link { justify-self: start; }
 .chat-message { display: grid; gap: 0.6rem; overflow-wrap: anywhere; white-space: pre-line; }
 .chat-message.user { align-self: flex-end; max-inline-size: 85%; padding: 0.6rem 1rem; border-radius: 18px 18px 5px 18px; background: var(--brand); color: var(--on-brand); }
 .chat-product { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 0.85rem; align-items: center; padding: 0.6rem; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); text-decoration: none; white-space: normal; }

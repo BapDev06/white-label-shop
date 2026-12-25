@@ -8,7 +8,7 @@ const { createApp } = require("../backend/server");
 const build = path.join(__dirname, "../client/dist/index.html");
 
 async function listen(context) {
-  const server = createApp(null, { assistant: null }).listen(0, "127.0.0.1");
+  const server = createApp(null).listen(0, "127.0.0.1");
   context.after(() => new Promise((resolve) => server.close(resolve)));
   await once(server, "listening");
   return `http://127.0.0.1:${server.address().port}`;
@@ -49,5 +49,5 @@ test("Missing files and unknown API routes answer 404 instead of the app page", 
 
   const config = await fetch(`${base}/api/config`);
   assert.equal(config.headers.get("x-content-type-options"), "nosniff");
-  assert.equal((await config.json()).ai_advisor, false);
+  assert.equal((await config.json()).preview, false);
 });

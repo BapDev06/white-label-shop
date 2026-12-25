@@ -10,7 +10,7 @@ export const useToast = () => use(ToastContext);
 export function SessionProvider({ children }) {
   // undefined while loading, null for guests.
   const [user, setUser] = useState(undefined);
-  const [config, setConfig] = useState({ preview: false, ai_advisor: false, banks: [] });
+  const [config, setConfig] = useState({ preview: false, banks: [] });
 
   const refresh = useCallback(async () => {
     try {

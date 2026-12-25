@@ -3,7 +3,6 @@ const path = require("node:path");
 const { createPool } = require("./config/db");
 const shops = require("./controllers/shop.controller");
 const { uploadDirectory } = require("./controllers/upload.controller");
-const { assistantFromEnv } = require("./lib/assistant");
 const { banks } = require("./lib/vietqr");
 const { requireAuth, sameOriginMutations } = require("./middleware/auth");
 const authRoutes = require("./routes/auth.routes");
@@ -13,10 +12,10 @@ const { HttpError } = require("./lib/validation");
 
 const client = path.join(__dirname, "../client/dist");
 
-function createApp(db, { preview = false, assistant = assistantFromEnv() } = {}) {
+function createApp(db, { preview = false } = {}) {
   const app = express();
   app.disable("x-powered-by");
-  Object.assign(app.locals, { db, assistant });
+  app.locals.db = db;
   if (preview) app.locals.sessionCookieName = "shop_preview_session";
   app.use((req, res, next) => {
     res.set({ "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "SAMEORIGIN" });
@@ -29,7 +28,7 @@ function createApp(db, { preview = false, assistant = assistantFromEnv() } = {})
     res.set("Cache-Control", "no-store");
     next();
   });
-  app.get("/api/config", (req, res) => res.json({ preview, ai_advisor: Boolean(assistant), banks }));
+  app.get("/api/config", (req, res) => res.json({ preview, banks }));
   app.use("/api", authRoutes);
   app.use("/api/account", customerRoutes);
   app.get("/api/manage/shops", requireAuth, shops.listOwned);

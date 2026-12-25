@@ -36,13 +36,7 @@ test("catalog filters, coupons, payments, reviews, statistics, uploads and the a
   await migrate(db);
 
   let conversation;
-  const assistant = { async reply({ messages, products, onText }) {
-    conversation = { messages, products };
-    onText("Gợi ý ");
-    onText(`[[${products[0].id}]]`);
-    return { refused: false, products: [products[0]] };
-  } };
-  server = createApp(db, { assistant }).listen(0, "127.0.0.1");
+  server = createApp(db).listen(0, "127.0.0.1");
   await once(server, "listening");
   const base = `http://127.0.0.1:${server.address().port}`;
 
@@ -174,9 +168,8 @@ test("catalog filters, coupons, payments, reviews, statistics, uploads and the a
   const { data: match } = await request("/shops/shop/advisor?purpose=gaming&budget=40000000", 200);
   assert.equal(match.matches[0].product.id, gaming.id);
   await request("/shops/shop/advisor?purpose=unknown", 400);
-  const chat = await fetch(`${base}/api/shops/shop/advisor/chat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "assistant", content: "Chào bạn" }, { role: "user", content: "Máy chơi game" }] }) });
-  const events = (await chat.text()).trim().split("\n").map((line) => JSON.parse(line));
-  assert.deepEqual(events.map(({ type }) => type), ["text", "text", "done"]);
-  assert.deepEqual(conversation.messages, [{ role: "user", content: "Máy chơi game" }]);
+  const { data: chat } = await request("/shops/shop/advisor/chat", 200, { method: "POST", body: { messages: [{ role: "assistant", content: "Chào bạn" }, { role: "user", content: "Máy chơi game" }] } });
+  assert.match(chat.text, new RegExp(`\\[\\[${gaming.id}\\]\\]`));
+  assert.ok(chat.products.some(({ id }) => id === gaming.id) && chat.suggestions.length > 0);
   await request("/shops/shop/advisor/chat", 400, { method: "POST", body: { messages: [] } });
 });
