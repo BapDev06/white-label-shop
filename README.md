@@ -2,7 +2,17 @@
 
 Nền tảng cho nhiều cửa hàng laptop bán hàng trên cùng một hệ thống. Mỗi cửa hàng có địa chỉ `/shop/:slug`, màu thương hiệu, danh mục, đơn hàng và mã giảm giá riêng.
 
-**Công nghệ:** React 19, Vite, React Router, Node.js, Express 5, MySQL 8, Claude API.
+**Công nghệ:** React 19, Vite, React Router, Node.js, Express 5, MySQL 8.
+
+![Trang cửa hàng Nexa](docs/images/store.webp)
+
+| Trợ lý ảo tư vấn laptop | Tổng quan cho chủ cửa hàng |
+| --- | --- |
+| ![Trợ lý ảo gợi ý laptop theo câu hỏi không dấu](docs/images/assistant.webp) | ![Doanh thu, số đơn và biểu đồ theo ngày](docs/images/dashboard.webp) |
+| **So sánh laptop** | **Cửa hàng thứ hai, màu riêng, giao diện tối** |
+| ![Bảng so sánh ba laptop](docs/images/compare.webp) | ![Trang cửa hàng Volt Gaming](docs/images/store-dark.webp) |
+
+<img src="docs/images/assistant-mobile.webp" alt="Trợ lý ảo trên điện thoại" width="280">
 
 ## Tính năng
 
@@ -10,7 +20,7 @@ Nền tảng cho nhiều cửa hàng laptop bán hàng trên cùng một hệ th
 
 - Lọc theo thương hiệu, giá, RAM, card đồ họa, màn hình và ổ cứng. Bộ lọc nằm trong địa chỉ trang nên có thể lưu và chia sẻ.
 - Tư vấn chọn máy theo nhu cầu và ngân sách, kèm điểm phù hợp và lý do.
-- Trợ lý AI trả lời bằng tiếng Việt và chỉ gợi ý sản phẩm có trong cửa hàng.
+- Trợ lý ảo hiểu câu hỏi tiếng Việt có dấu hoặc không dấu, nhớ ngữ cảnh và chỉ gợi ý sản phẩm có trong cửa hàng. Không dùng dịch vụ ngoài nên không tốn phí.
 - So sánh tối đa ba laptop, thông số tốt nhất được đánh dấu.
 - Đặt hàng không cần tài khoản, thanh toán khi nhận hàng hoặc chuyển khoản bằng mã VietQR có sẵn số tiền và nội dung.
 - Tra cứu đơn bằng mã đơn và số điện thoại, lưu yêu thích, đánh giá sản phẩm đã nhận.
@@ -49,26 +59,12 @@ Sao chép `.env.example` thành `.env` rồi điền giá trị. Các lệnh npm
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Kết nối MySQL. Có thể dùng tệp `backend/config/db.local.json` thay thế |
 | `HOST`, `PORT` | Địa chỉ máy chủ, mặc định `127.0.0.1:3000` |
 | `UPLOAD_DIR` | Thư mục chứa ảnh tải lên, mặc định `uploads/` |
-| `ANTHROPIC_API_KEY` | Bật trợ lý AI |
-| `ADVISOR_MODEL` | Model của trợ lý, mặc định `claude-opus-5-6` |
-| `ADVISOR_DAILY_LIMIT` | Số câu hỏi tối đa mỗi ngày cho toàn máy chủ, mặc định 300 |
 
 Tệp `db.local.json` có dạng:
 
 ```json
 { "host": "127.0.0.1", "port": 3306, "user": "...", "password": "...", "database": "white_label_shop" }
 ```
-
-### Trợ lý AI
-
-Khi chưa cấu hình, nút trợ lý không hiện và trang Tư vấn chọn máy vẫn hoạt động bằng thuật toán chấm điểm. Để bật, dùng một trong hai cách:
-
-```bash
-ant auth login   # rồi đặt ADVISOR_AI=1; ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-# hoặc đặt ANTHROPIC_API_KEY trong .env
-```
-
-Mỗi câu hỏi là một lần gọi Claude API có tính phí. Mỗi địa chỉ IP được hỏi tối đa 8 câu một phút. Claude Opus 5.6 yêu cầu tổ chức cho phép lưu dữ liệu 30 ngày.
 
 ## Chạy với dữ liệu thật
 
@@ -95,9 +91,19 @@ client/src/lib          gọi API, phiên đăng nhập, giỏ hàng
 backend/routes          khai báo tuyến API
 backend/controllers     kiểm tra dữ liệu vào và trả kết quả
 backend/models          truy vấn MySQL và giao dịch
-backend/lib             chấm điểm tư vấn, trợ lý AI, VietQR, giới hạn tần suất
+backend/lib             chấm điểm tư vấn, trợ lý ảo, VietQR, giới hạn tần suất
 database                lược đồ, migration và dữ liệu mẫu
 ```
+
+### Trợ lý ảo hoạt động thế nào
+
+Trợ lý chạy hoàn toàn trên server, không dùng mô hình ngôn ngữ. Mỗi câu hỏi đi qua ba bước:
+
+1. [`language.js`](backend/lib/language.js) chuẩn hóa câu tiếng Việt rồi đọc ra nhu cầu, ngân sách, cấu hình, tên máy và ý phủ định. Ví dụ "ko choi game, tam 15tr5" cho ra ngân sách khoảng 15,5 triệu.
+2. [`assistant.js`](backend/lib/assistant.js) ghép với các câu trước đó, nên khách có thể nhắn tiếp "rẻ hơn" hay "so sánh các máy này".
+3. [`advisor.js`](backend/lib/advisor.js) chấm điểm từng máy, và câu trả lời được soạn từ dữ liệu của cửa hàng. Điều cửa hàng chưa cung cấp, như chính sách bảo hành, trợ lý nói rõ là chưa có.
+
+Để dạy thêm cách nói mới, bổ sung từ khóa trong `language.js` và một câu mẫu trong `test/assistant.test.js`.
 
 Một số quyết định thiết kế:
 
@@ -114,14 +120,14 @@ Mọi tuyến bắt đầu bằng `/api`. `:slug` là địa chỉ cửa hàng.
 | Tuyến | Chức năng |
 | --- | --- |
 | `POST /register`, `POST /login`, `POST /logout`, `GET /me` | Tài khoản và phiên |
-| `GET /config` | Danh sách ngân hàng và trạng thái trợ lý AI |
+| `GET /config` | Danh sách ngân hàng và chế độ chạy thử |
 | `GET /shops`, `GET /shops/:slug`, `POST /shops`, `PATCH /shops/:slug` | Cửa hàng |
 | `GET /manage/shops`, `GET /shops/:slug/stats?days=30` | Cửa hàng của tài khoản và thống kê |
 | `GET`, `POST /shops/:slug/products` | Danh mục có bộ lọc, thêm sản phẩm |
 | `GET`, `PUT`, `DELETE /shops/:slug/products/:id`, `POST .../restore` | Chi tiết, sửa, ẩn và hiện lại |
 | `GET .../products/:id/reviews`, `PUT .../products/:id/review` | Đánh giá |
 | `PUT`, `DELETE .../products/:id/favorite` | Yêu thích |
-| `GET /shops/:slug/advisor`, `POST /shops/:slug/advisor/chat` | Tư vấn theo nhu cầu, trợ lý AI (trả về NDJSON) |
+| `GET /shops/:slug/advisor`, `POST /shops/:slug/advisor/chat` | Tư vấn theo nhu cầu, trợ lý ảo |
 | `GET`, `POST /shops/:slug/coupons`, `PATCH .../coupons/:id`, `POST .../coupons/check` | Mã giảm giá |
 | `GET`, `POST /shops/:slug/orders`, `PATCH .../orders/:id`, `PATCH .../orders/:id/payment` | Đơn hàng và thanh toán |
 | `POST /shops/:slug/orders/lookup` | Tra cứu đơn |
@@ -136,7 +142,7 @@ npm test
 npm run test:integration
 ```
 
-`npm test` kiểm tra máy chủ web, thuật toán tư vấn, VietQR, mã giảm giá và trợ lý AI giả lập. `npm run test:integration` cần MySQL: mỗi tệp tạo một database tạm có tên ngẫu nhiên rồi xóa chính database đó.
+`npm test` kiểm tra máy chủ web, thuật toán tư vấn, VietQR, mã giảm giá và trợ lý ảo. `npm run test:integration` cần MySQL: mỗi tệp tạo một database tạm có tên ngẫu nhiên rồi xóa chính database đó.
 
 ## Ảnh mẫu
 
