@@ -17,7 +17,6 @@ async function register(req, res) {
     if (error.code === "ER_DUP_ENTRY") throw new HttpError(409, "Email đã được đăng ký.");
     throw error;
   }
-  if (!req.baseUrl) return res.redirect(303, "/login");
   res.status(201).json({ success: true });
 }
 

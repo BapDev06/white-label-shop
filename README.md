@@ -1,89 +1,153 @@
 # White Label Shop
 
-Ứng dụng bán laptop nhiều cửa hàng, xây dựng với Node.js, Express, MySQL và HTML/CSS/JavaScript. Mỗi cửa hàng có đường dẫn `/shop/:slug`, danh mục, đơn hàng và giao diện thương hiệu riêng.
+Nền tảng cho nhiều cửa hàng laptop bán hàng trên cùng một hệ thống. Mỗi cửa hàng có địa chỉ `/shop/:slug`, màu thương hiệu, danh mục, đơn hàng và mã giảm giá riêng.
 
-## Chạy bản thử Nexa
+**Công nghệ:** React 19, Vite, React Router, Node.js, Express 5, MySQL 8.
 
-Với MySQL đang chạy và cấu hình `backend/config/db.local.json` đã tạo, dùng `npm run preview` rồi mở <http://127.0.0.1:3012>. Lệnh khởi tạo cửa hàng mẫu và sản phẩm trong database riêng `white_label_shop_preview`. Nếu bản thử đang chạy, lệnh in lại địa chỉ để mở. Lần chạy sau giữ lại dữ liệu thử đã tạo. Có thể đặt `PREVIEW_PORT` nếu cần đổi cổng.
+![Trang cửa hàng Nexa](docs/images/store.webp)
 
-Đăng nhập `/manage` bằng `demo@nexa.test` và mật khẩu `NexaDemo!2026` để chỉnh sản phẩm và xử lý đơn thử. Bản này phục vụ trên `127.0.0.1`. MySQL cần quyền tạo database mẫu.
-
-### Ảnh cửa hàng mẫu
-
-Hai ảnh được tạo bằng ImageGen tích hợp, sau đó nén sang JPEG để hiển thị trên web.
-
-| Tệp | Prompt |
+| Trợ lý ảo tư vấn laptop | Tổng quan cho chủ cửa hàng |
 | --- | --- |
-| [`hero.jpg`](frontend/assets/laptops/hero.jpg) | Photoreal widescreen campaign photo of a graphite ultrabook floating over a low black plinth, right-weighted three-quarter view, luminous cobalt folded glass on screen, deep navy architectural studio, crisp blue edge lighting, clean product styling. |
-| [`catalog.jpg`](frontend/assets/laptops/catalog.jpg) | Photoreal four-panel ecommerce contact sheet with centered laptop shots against pale ice blue. Silver notebook with amber wallpaper, black gaming laptop with violet and cobalt, graphite business laptop with blue geometry and silver creator laptop with chartreuse and cyan. |
+| ![Trợ lý ảo gợi ý laptop theo câu hỏi không dấu](docs/images/assistant.webp) | ![Doanh thu, số đơn và biểu đồ theo ngày](docs/images/dashboard.webp) |
+| **So sánh laptop** | **Cửa hàng thứ hai, màu riêng, giao diện tối** |
+| ![Bảng so sánh ba laptop](docs/images/compare.webp) | ![Trang cửa hàng Volt Gaming](docs/images/store-dark.webp) |
 
-## Chạy dự án
+<img src="docs/images/assistant-mobile.webp" alt="Trợ lý ảo trên điện thoại" width="280">
 
-Yêu cầu Node.js 20 trở lên và MySQL 8. Tạo một database dành riêng cho dự án, ví dụ `white_label_shop`.
+## Tính năng
+
+**Khách mua hàng**
+
+- Lọc theo thương hiệu, giá, RAM, card đồ họa, màn hình và ổ cứng. Bộ lọc nằm trong địa chỉ trang nên có thể lưu và chia sẻ.
+- Tư vấn chọn máy theo nhu cầu và ngân sách, kèm điểm phù hợp và lý do.
+- Trợ lý ảo hiểu câu hỏi tiếng Việt có dấu hoặc không dấu, nhớ ngữ cảnh và chỉ gợi ý sản phẩm có trong cửa hàng. Không dùng dịch vụ ngoài nên không tốn phí.
+- So sánh tối đa ba laptop, thông số tốt nhất được đánh dấu.
+- Đặt hàng không cần tài khoản, thanh toán khi nhận hàng hoặc chuyển khoản bằng mã VietQR có sẵn số tiền và nội dung.
+- Tra cứu đơn bằng mã đơn và số điện thoại, lưu yêu thích, đánh giá sản phẩm đã nhận.
+- Giao diện sáng và tối, dùng được trên điện thoại.
+
+**Chủ cửa hàng**
+
+- Tổng quan doanh thu 7, 30 hoặc 90 ngày, sản phẩm bán chạy và sắp hết hàng.
+- Quản lý đơn, xác nhận chuyển khoản, sản phẩm nhiều ảnh, mã giảm giá và thương hiệu.
+
+## Chạy thử nhanh
+
+Cần Node.js 22.22 trở lên và MySQL 8. Tài khoản MySQL phải có quyền tạo database. [Cấu hình kết nối](#cấu-hình) trước, rồi chạy:
+
+```bash
+npm ci
+npm run build
+npm run preview
+```
+
+Mở <http://127.0.0.1:3012>. Lệnh `preview` tạo database riêng `white_label_shop_demo` với hai cửa hàng, 14 laptop, đơn hàng trong 60 ngày và đánh giá mẫu. Các lần chạy sau giữ lại dữ liệu đã có. Đặt `PREVIEW_PORT` để đổi cổng.
+
+| Vai trò | Email | Mật khẩu |
+| --- | --- | --- |
+| Chủ cửa hàng | `demo@nexa.test` | `NexaDemo!2026` |
+| Khách hàng | `khach1@demo.test` | `NexaDemo!2026` |
+
+Mã giảm giá để thử: `NEXA10` và `CHAOBAN` ở Nexa, `VOLT500` ở Volt Gaming. Số tài khoản ngân hàng trong dữ liệu mẫu không có thật.
+
+## Cấu hình
+
+Sao chép `.env.example` thành `.env` rồi điền giá trị. Các lệnh npm tự đọc tệp này.
+
+| Biến | Ý nghĩa |
+| --- | --- |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Kết nối MySQL. Có thể dùng tệp `backend/config/db.local.json` thay thế |
+| `HOST`, `PORT` | Địa chỉ máy chủ, mặc định `127.0.0.1:3000` |
+| `UPLOAD_DIR` | Thư mục chứa ảnh tải lên, mặc định `uploads/` |
+
+Tệp `db.local.json` có dạng:
+
+```json
+{ "host": "127.0.0.1", "port": 3306, "user": "...", "password": "...", "database": "white_label_shop" }
+```
+
+## Chạy với dữ liệu thật
 
 ```sql
 CREATE DATABASE white_label_shop CHARACTER SET utf8mb4;
 ```
 
-Thiết lập `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` hoặc tạo tệp `backend/config/db.local.json` được Git bỏ qua.
-
-```json
-{
-  "host": "127.0.0.1",
-  "port": 3306,
-  "user": "your_mysql_user",
-  "password": "your_mysql_password",
-  "database": "white_label_shop"
-}
-```
-
-Các biến môi trường `DB_*` có ưu tiên cao hơn tệp cục bộ. Xác nhận `DB_NAME` trỏ đến đúng database của dự án trước khi chạy migration. Tài khoản MySQL cần quyền tạo và sửa bảng để chạy migration. Khi chạy ứng dụng, tài khoản cần quyền đọc và ghi dữ liệu.
-
 ```bash
-git clone https://github.com/BapDev06/white-label-shop.git
-cd white-label-shop
-npm ci
 npm run migrate
+npm run build
 npm start
 ```
 
-Ứng dụng chạy tại <http://127.0.0.1:3000>. Có thể đặt `HOST` và `PORT` để đổi địa chỉ. Dùng `npm run dev` để tự khởi động lại khi mã nguồn thay đổi. Khi chạy với `NODE_ENV=production`, cookie phiên yêu cầu HTTPS ở địa chỉ trình duyệt truy cập.
+Sao lưu database đang dùng trước khi chạy migration. Migration có thể chạy lại, và tự chuyển mật khẩu của nguyên mẫu cũ sang bcrypt. Khi đặt `NODE_ENV=production`, trang web phải chạy qua HTTPS để đăng nhập được.
 
-Migration tạo các bảng theo thứ tự phụ thuộc và có thể chạy lại. Với database của nguyên mẫu cũ, migration băm mật khẩu đã lưu bằng bcrypt với đầu vào SHA-256 để giữ nguyên mật khẩu dài. Tài khoản hiện có tiếp tục dùng cùng mật khẩu sau khi chuyển đổi. Sao lưu database đang sử dụng trước khi chạy migration lần đầu.
+Khi phát triển, mở hai cửa sổ lệnh: `npm run dev` cho API và `npm run dev:client` cho giao diện tại <http://localhost:5173>. Nếu API chạy ở địa chỉ khác, đặt `API_URL` cho lệnh thứ hai.
 
-## Luồng sử dụng
+## Cấu trúc
 
-1. Tạo tài khoản tại `/register` và đăng nhập.
-2. Mở `/manage`, tạo cửa hàng và thêm ít nhất một laptop có tồn kho.
-3. Mở `/shop/:slug`. Khách có thể tìm, lọc, sắp xếp, xem chi tiết, thêm vào giỏ và gửi thông tin giao hàng. Giá được tính từ MySQL và hệ thống cập nhật tồn kho trong cùng giao dịch tạo đơn.
-4. Trong **Quản trị → Đơn hàng**, chuyển đơn từ **Chờ xử lý** đến **Đang xử lý**, **Đang giao** và **Hoàn tất**. Có thể hủy đơn trước khi giao để trả số lượng về tồn kho.
-5. Trong **Quản trị → Giao diện**, lưu tên, mô tả, URL logo và màu chủ đạo.
+```text
+client/src/pages        các trang React, manage/ là trang quản trị
+client/src/components   thành phần dùng chung
+client/src/lib          gọi API, phiên đăng nhập, giỏ hàng
+backend/routes          khai báo tuyến API
+backend/controllers     kiểm tra dữ liệu vào và trả kết quả
+backend/models          truy vấn MySQL và giao dịch
+backend/lib             chấm điểm tư vấn, trợ lý ảo, VietQR, giới hạn tần suất
+database                lược đồ, migration và dữ liệu mẫu
+```
 
-Đơn hàng ghi nhận thông tin giao hàng để cửa hàng xử lý. Thanh toán trực tuyến chưa được tích hợp.
+### Trợ lý ảo hoạt động thế nào
+
+Trợ lý chạy hoàn toàn trên server, không dùng mô hình ngôn ngữ. Mỗi câu hỏi đi qua ba bước:
+
+1. [`language.js`](backend/lib/language.js) chuẩn hóa câu tiếng Việt rồi đọc ra nhu cầu, ngân sách, cấu hình, tên máy và ý phủ định. Ví dụ "ko choi game, tam 15tr5" cho ra ngân sách khoảng 15,5 triệu.
+2. [`assistant.js`](backend/lib/assistant.js) ghép với các câu trước đó, nên khách có thể nhắn tiếp "rẻ hơn" hay "so sánh các máy này".
+3. [`advisor.js`](backend/lib/advisor.js) chấm điểm từng máy, và câu trả lời được soạn từ dữ liệu của cửa hàng. Điều cửa hàng chưa cung cấp, như chính sách bảo hành, trợ lý nói rõ là chưa có.
+
+Để dạy thêm cách nói mới, bổ sung từ khóa trong `language.js` và một câu mẫu trong `test/assistant.test.js`.
+
+Một số quyết định thiết kế:
+
+- Giá, giảm giá và tồn kho luôn được tính lại từ MySQL trong một giao dịch. Nếu tổng tiền khác với số khách đã thấy, đơn không được tạo.
+- Mỗi lần đặt hàng có `checkout_key`. Gửi lại cùng khóa trả về đơn cũ, nên mất mạng không tạo đơn trùng.
+- Hủy đơn trả lại tồn kho và lượt dùng mã giảm giá.
+- Đơn hàng lưu tên và giá sản phẩm tại thời điểm mua.
+- Mã VietQR được tạo ngay trên hệ thống, thông tin đơn không gửi cho dịch vụ tạo ảnh QR. Chủ cửa hàng tự xác nhận khi tiền về.
 
 ## API
 
+Mọi tuyến bắt đầu bằng `/api`. `:slug` là địa chỉ cửa hàng.
+
 | Tuyến | Chức năng |
 | --- | --- |
-| `POST /api/register`, `POST /api/login`, `POST /api/logout`, `GET /api/me` | Tài khoản và phiên đăng nhập |
-| `GET /api/shops`, `GET /api/shops/:slug` | Danh bạ và thông tin công khai của cửa hàng |
-| `GET /api/manage/shops`, `POST /api/shops`, `PATCH /api/shops/:slug` | Liệt kê cửa hàng của tài khoản, tạo cửa hàng và chỉnh thương hiệu |
-| `GET /api/shops/:slug/products`, `GET /api/shops/:slug/products/:id` | Danh mục và chi tiết sản phẩm |
-| `POST /api/shops/:slug/products`, `PUT /api/shops/:slug/products/:id`, `DELETE /api/shops/:slug/products/:id` | Thêm, sửa và ẩn sản phẩm của cửa hàng |
-| `POST /api/shops/:slug/orders` | Tạo đơn. Gửi lại cùng `checkout_key` và nội dung để nhận kết quả của đơn đã tạo |
-| `GET /api/shops/:slug/orders`, `PATCH /api/shops/:slug/orders/:id` | Xem và cập nhật đơn của cửa hàng |
-
-Chủ cửa hàng chỉ quản lý được cửa hàng gắn với tài khoản của mình. Đơn hàng lưu tên, giá và số lượng sản phẩm tại thời điểm mua, kể cả khi sản phẩm được sửa hoặc ẩn sau đó.
+| `POST /register`, `POST /login`, `POST /logout`, `GET /me` | Tài khoản và phiên |
+| `GET /config` | Danh sách ngân hàng và chế độ chạy thử |
+| `GET /shops`, `GET /shops/:slug`, `POST /shops`, `PATCH /shops/:slug` | Cửa hàng |
+| `GET /manage/shops`, `GET /shops/:slug/stats?days=30` | Cửa hàng của tài khoản và thống kê |
+| `GET`, `POST /shops/:slug/products` | Danh mục có bộ lọc, thêm sản phẩm |
+| `GET`, `PUT`, `DELETE /shops/:slug/products/:id`, `POST .../restore` | Chi tiết, sửa, ẩn và hiện lại |
+| `GET .../products/:id/reviews`, `PUT .../products/:id/review` | Đánh giá |
+| `PUT`, `DELETE .../products/:id/favorite` | Yêu thích |
+| `GET /shops/:slug/advisor`, `POST /shops/:slug/advisor/chat` | Tư vấn theo nhu cầu, trợ lý ảo |
+| `GET`, `POST /shops/:slug/coupons`, `PATCH .../coupons/:id`, `POST .../coupons/check` | Mã giảm giá |
+| `GET`, `POST /shops/:slug/orders`, `PATCH .../orders/:id`, `PATCH .../orders/:id/payment` | Đơn hàng và thanh toán |
+| `POST /shops/:slug/orders/lookup` | Tra cứu đơn |
+| `POST /shops/:slug/uploads` | Tải ảnh JPG, PNG hoặc WebP, tối đa 5 MB |
+| `GET /account/orders`, `POST /account/orders/:id/cancel`, `GET /account/favorites` | Tài khoản khách |
 
 ## Kiểm thử
 
 ```bash
+npm run build
 npm test
 npm run test:integration
 ```
 
-Bộ kiểm thử tích hợp dùng cấu hình kết nối MySQL ở trên và cần quyền tạo database kiểm thử. Nó tạo một database tạm có tên ngẫu nhiên, chạy luồng nâng cấp tài khoản, phân quyền, danh mục và đặt hàng, rồi xóa chính database tạm đó.
+`npm test` kiểm tra máy chủ web, thuật toán tư vấn, VietQR, mã giảm giá và trợ lý ảo. `npm run test:integration` cần MySQL: mỗi tệp tạo một database tạm có tên ngẫu nhiên rồi xóa chính database đó.
+
+## Ảnh mẫu
+
+`hero.jpg` và `catalog.jpg` trong `client/public/assets/laptops` được tạo bằng ImageGen, không phải ảnh sản phẩm thật.
 
 ## Giấy phép
 
-Dự án sử dụng giấy phép [ISC](LICENSE).
+[ISC](LICENSE)

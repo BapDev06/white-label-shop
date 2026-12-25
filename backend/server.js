@@ -1,47 +1,53 @@
 const express = require("express");
 const path = require("node:path");
 const { createPool } = require("./config/db");
-const auth = require("./controllers/auth.controller");
 const shops = require("./controllers/shop.controller");
-const { limitAuthAttempts, requireAuth, sameOriginMutations } = require("./middleware/auth");
+const { uploadDirectory } = require("./controllers/upload.controller");
+const { banks } = require("./lib/vietqr");
+const { requireAuth, sameOriginMutations } = require("./middleware/auth");
 const authRoutes = require("./routes/auth.routes");
+const customerRoutes = require("./routes/customer.routes");
 const shopRoutes = require("./routes/shop.routes");
 const { HttpError } = require("./lib/validation");
 
-const frontend = path.join(__dirname, "../frontend");
+const client = path.join(__dirname, "../client/dist");
 
-function createApp(db, { previewShop } = {}) {
+function createApp(db, { preview = false } = {}) {
   const app = express();
   app.disable("x-powered-by");
   app.locals.db = db;
-  if (previewShop) app.locals.sessionCookieName = "shop_preview_session";
+  if (preview) app.locals.sessionCookieName = "shop_preview_session";
+  app.use((req, res, next) => {
+    res.set({ "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "SAMEORIGIN" });
+    next();
+  });
   app.use(express.json({ limit: "64kb" }));
-  app.use(express.urlencoded({ extended: false, limit: "16kb" }));
   app.use(sameOriginMutations);
-
-  for (const directory of ["css", "assets", "js"]) {
-    app.use(`/${directory}`, express.static(path.join(frontend, directory)));
-  }
-
-  function page(file) {
-    return (req, res) => res.sendFile(path.join(frontend, "html", `${file}.html`));
-  }
-
-  app.get("/", previewShop ? (req, res) => res.redirect(`/shop/${encodeURIComponent(previewShop)}?preview=1`) : page("welcome"));
-  app.get("/login", page("login"));
-  app.get("/register", page("register"));
-  app.get(["/home", "/shop/:slug"], page("index"));
-  app.get("/manage", page("manage"));
-  app.post("/register", limitAuthAttempts, auth.register);
 
   app.use("/api", (req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
+  app.get("/api/config", (req, res) => res.json({ preview, banks }));
   app.use("/api", authRoutes);
+  app.use("/api/account", customerRoutes);
   app.get("/api/manage/shops", requireAuth, shops.listOwned);
   app.use("/api/shops", shopRoutes);
   app.use("/api", (req, res) => res.status(404).json({ message: "Không tìm thấy API." }));
+
+  app.use("/uploads", express.static(uploadDirectory, { index: false, immutable: true, maxAge: "1y" }));
+  app.use("/uploads", (req, res) => res.sendStatus(404));
+  // Vite puts a content hash in every file name under /static, so browsers can keep those files.
+  app.use("/static", express.static(path.join(client, "static"), { index: false, immutable: true, maxAge: "1y" }));
+  app.use(express.static(client, { index: false }));
+  app.get("/{*path}", (req, res, next) => {
+    if (path.extname(req.path)) return res.sendStatus(404);
+    res.sendFile(path.join(client, "index.html"), (error) => {
+      if (!error || res.headersSent) return;
+      if (error.code !== "ENOENT") return next(error);
+      res.status(503).type("text").send("Chưa có bản build giao diện. Chạy: npm run build");
+    });
+  });
 
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
@@ -63,7 +69,7 @@ async function main() {
   const db = createPool();
   try {
     await db.query("SELECT password_scheme FROM users LIMIT 0");
-    await db.query("SELECT 1 FROM user_sessions, shops, products, orders, order_items LIMIT 0");
+    await db.query("SELECT orders.payment_status, shops.payment_details, products.cpu FROM user_sessions, shops, products, orders, order_items, customer_favorites, reviews, coupons LIMIT 0");
     const [[legacy]] = await db.query("SELECT id FROM users WHERE password_scheme = 'legacy' LIMIT 1");
     if (legacy) throw new Error("Vẫn còn tài khoản cần chuyển đổi mật khẩu.");
 

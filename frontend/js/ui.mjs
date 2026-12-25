@@ -3,6 +3,10 @@ export const $ = (selector, root = document) => root.querySelector(selector);
 const currency = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
 export const money = (amount) => currency.format(amount);
 
+const dates = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short" });
+export const orderDate = (value) => dates.format(new Date(value));
+export const orderStatuses = { pending: "Chờ xử lý", processing: "Đang xử lý", shipping: "Đang giao", completed: "Hoàn tất", cancelled: "Đã hủy" };
+
 export async function api(path, { method = "GET", body, signal } = {}) {
   const options = { method, signal };
   if (body !== undefined) {
@@ -31,6 +35,32 @@ export function button(text, action, className = "") {
   element.type = "button";
   element.addEventListener("click", action);
   return element;
+}
+
+export function productPicture(product, eager = false) {
+  const wrapper = make("div", "product-image");
+  function fallback() {
+    wrapper.replaceChildren(make("span", "laptop-art"));
+  }
+  if (!product.image_url) {
+    fallback();
+    return wrapper;
+  }
+
+  const url = new URL(product.image_url, location.origin);
+  const shot = url.hash.slice(1);
+  if (url.origin === location.origin && url.pathname === "/assets/laptops/catalog.jpg" && ["air", "gaming", "pro", "studio"].includes(shot)) {
+    wrapper.dataset.shot = shot;
+    url.hash = "";
+  }
+  const image = make("img");
+  image.src = url.href;
+  image.alt = product.name;
+  image.loading = eager ? "eager" : "lazy";
+  image.decoding = "async";
+  image.addEventListener("error", fallback, { once: true });
+  wrapper.append(image);
+  return wrapper;
 }
 
 export function notice(element, message = "", error = false) {

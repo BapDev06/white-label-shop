@@ -1,4 +1,4 @@
-import { $, api, button, formData, make, money, notice, pages } from "./ui.mjs";
+import { $, api, button, formData, make, money, notice, orderDate, orderStatuses as statuses, pages } from "./ui.mjs";
 
 const picker = $("#owned-shops");
 const status = $("#manage-status");
@@ -8,14 +8,14 @@ const brandingForm = $("#branding-form");
 const productPages = $("#product-pages");
 const orderPages = $("#order-pages");
 const panels = document.querySelectorAll("[data-panel]");
-const statuses = { pending: "Chờ xử lý", processing: "Đang xử lý", shipping: "Đang giao", completed: "Hoàn tất", cancelled: "Đã hủy" };
 const statusOptions = { pending: ["processing", "cancelled"], processing: ["shipping", "cancelled"], shipping: ["completed"], completed: [], cancelled: [] };
-const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short" });
 let shops = [];
 let activeShop;
 let tab = "products";
 let productPage = 1;
 let orderPage = 1;
+let orderFilter = "";
+let orderRequest;
 let editing;
 
 function shopApi(shop = activeShop) {
@@ -91,13 +91,15 @@ async function loadProducts() {
 function orderCard(order, targetShop) {
   const card = make("article", "order-card stack compact");
   const header = make("div", "section-heading");
-  header.append(make("h3", "", `Đơn #${order.id}`), make("span", "badge", statuses[order.status]));
+  const badge = make("span", "badge", statuses[order.status]);
+  badge.dataset.status = order.status;
+  header.append(make("h3", "", `Đơn #${order.id}`), badge);
   const contact = make("div", "stack compact");
   contact.append(make("p", "", order.customer_name), make("p", "muted", `${order.customer_phone} · ${order.customer_email}`), make("p", "description", order.shipping_address));
   const items = make("ul", "order-items");
   for (const item of order.items) items.append(make("li", "", `${item.quantity} × ${item.product_name} · ${money(item.unit_price)}`));
   const total = make("div", "section-heading");
-  total.append(make("strong", "price", money(order.total_price)), make("small", "muted", dateFormat.format(new Date(order.created_at))));
+  total.append(make("strong", "price", money(order.total_price)), make("small", "muted", orderDate(order.created_at)));
   card.append(header, contact, items, total);
 
   const actions = make("div", "toolbar");
@@ -121,20 +123,33 @@ function orderCard(order, targetShop) {
 }
 
 async function loadOrders() {
+  orderRequest?.abort();
+  const request = new AbortController();
+  orderRequest = request;
   const shop = activeShop;
   const page = orderPage;
   const message = $("#orders-status");
   const list = $("#manage-orders");
+  const count = $("#order-count");
+  count.hidden = true;
   list.replaceChildren();
   notice(message, "Đang tải đơn hàng…");
   try {
-    const data = await api(`${shopApi(shop)}/orders?page=${page}`);
-    if (shop !== activeShop || page !== orderPage) return;
+    const query = new URLSearchParams({ page, status: orderFilter });
+    const data = await api(`${shopApi(shop)}/orders?${query}`, { signal: request.signal });
+    if (shop !== activeShop || orderRequest !== request) return;
+    if (!data.orders.length && page > 1 && data.total) {
+      orderPage = Math.ceil(data.total / data.pageSize);
+      await loadOrders();
+      return;
+    }
     list.replaceChildren(...data.orders.map((order) => orderCard(order, shop)));
-    notice(message, data.orders.length ? "" : "Cửa hàng chưa có đơn hàng.");
+    notice(message, data.orders.length ? "" : orderFilter ? "Không có đơn ở trạng thái này." : "Cửa hàng chưa có đơn hàng.");
+    count.textContent = data.total;
+    count.hidden = false;
     pages(orderPages, page, data.total, data.pageSize);
   } catch (error) {
-    if (shop === activeShop) showError(message, error);
+    if (shop === activeShop && !request.signal.aborted) showError(message, error);
   }
 }
 
@@ -157,7 +172,7 @@ function selectShop(slug) {
 
   picker.value = activeShop.slug;
   $("#view-shop").href = `/shop/${encodeURIComponent(activeShop.slug)}`;
-  setFields(brandingForm, activeShop);
+  setFields(brandingForm, { ...activeShop, ...activeShop.public_details });
   notice($("#branding-status"));
   productForm.hidden = true;
   productPage = 1;
@@ -204,9 +219,9 @@ bindForm(productForm, $("#product-form-status"), async (body) => {
   await loadProducts();
 });
 
-bindForm(brandingForm, $("#branding-status"), async (body) => {
+bindForm(brandingForm, $("#branding-status"), async ({ name, description, accent, logo_url, ...public_details }) => {
   const previous = activeShop;
-  const { shop } = await api(shopApi(previous), { method: "PATCH", body });
+  const { shop } = await api(shopApi(previous), { method: "PATCH", body: { name, description, accent, logo_url, public_details } });
   Object.assign(previous, shop);
   populatePicker();
   picker.value = activeShop.slug;
@@ -221,6 +236,13 @@ $("#cancel-shop").addEventListener("click", () => { createShop.hidden = true; })
 $("#new-product").addEventListener("click", () => editProduct());
 $("#cancel-product").addEventListener("click", () => { productForm.hidden = true; });
 $("#refresh-orders").addEventListener("click", loadOrders);
+$("#order-filters").addEventListener("click", ({ target }) => {
+  if (target.dataset.orderStatus == null) return;
+  orderFilter = target.dataset.orderStatus;
+  orderPage = 1;
+  for (const control of $("#order-filters").children) control.setAttribute("aria-pressed", String(control === target));
+  loadOrders();
+});
 picker.addEventListener("change", () => selectShop(picker.value));
 for (const control of panels) control.addEventListener("click", () => showTab(control.dataset.panel));
 productPages.addEventListener("click", ({ target }) => {
@@ -245,6 +267,7 @@ $("#logout").addEventListener("click", async () => {
 async function load() {
   const { user } = await api("/api/me");
   $("#account-name").textContent = user.name || user.email;
+  $("#account-name").hidden = false;
   $("#logout").hidden = false;
   ({ shops } = await api("/api/manage/shops"));
   $("#new-shop").hidden = false;

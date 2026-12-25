@@ -7,9 +7,9 @@
     <link rel="stylesheet" href="/css/shop.css">
     <script type="module" src="/js/account.mjs"></script>
 </head>
-<body class="gate-page">
-    <main class="gate-card">
-        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">W</span> White Label Shop</a>
+<body data-page="auth">
+    <!-- site-header -->
+    <main id="main-content" class="gate-page"><div class="gate-card">
         <h1>Tạo tài khoản</h1>
         <form data-auth="register" action="/register" method="post" class="stack">
             <label>Họ tên<input name="name" autocomplete="name" maxlength="100" required></label>
@@ -18,7 +18,8 @@
             <button class="primary" type="submit">Tạo tài khoản</button>
             <p id="account-status" class="status" role="status" aria-live="polite"></p>
         </form>
-        <div class="gate-links"><a href="/login">Đã có tài khoản?</a><a href="/home">Xem cửa hàng</a></div>
-    </main>
+        <div class="gate-links"><a href="/login" data-auth-alternate>Đã có tài khoản?</a><a href="/home" data-site-catalog>Xem cửa hàng</a></div>
+    </div></main>
+    <!-- site-footer -->
 </body>
 </html>

@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const { HttpError } = require("../lib/validation");
+const { limiter } = require("../lib/limiter");
 
 const cookieOptions = { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" };
 
@@ -14,9 +15,18 @@ function sessionToken(req) {
   return /^[a-f0-9]{64}$/.test(token ?? "") ? token : undefined;
 }
 
-async function requireAuth(req, res, next) {
+async function loadUser(req) {
   const token = sessionToken(req);
   if (token) req.user = await User.findBySession(req.app.locals.db, token);
+}
+
+async function optionalAuth(req, res, next) {
+  await loadUser(req);
+  next();
+}
+
+async function requireAuth(req, res, next) {
+  await loadUser(req);
   if (!req.user) throw new HttpError(401, "Vui lòng đăng nhập.");
   next();
 }
@@ -38,22 +48,6 @@ function sameOriginMutations(req, res, next) {
   next();
 }
 
-let windowStart = Date.now();
-const attempts = new Map();
+const limitAuthAttempts = limiter({ max: 20, windowMs: 60_000 });
 
-function limitAuthAttempts(req, res, next) {
-  const now = Date.now();
-  if (now - windowStart >= 60_000) {
-    attempts.clear();
-    windowStart = now;
-  }
-  const count = (attempts.get(req.ip) ?? 0) + 1;
-  attempts.set(req.ip, count);
-  if (count > 20) {
-    res.set("Retry-After", String(Math.ceil((windowStart + 60_000 - now) / 1000)));
-    throw new HttpError(429, "Quá nhiều yêu cầu. Vui lòng thử lại sau.");
-  }
-  next();
-}
-
-module.exports = { sessionCookieName, cookieOptions, sessionToken, requireAuth, requireOwner, sameOriginMutations, limitAuthAttempts };
+module.exports = { sessionCookieName, cookieOptions, sessionToken, optionalAuth, requireAuth, requireOwner, sameOriginMutations, limitAuthAttempts };

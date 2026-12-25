@@ -18,7 +18,10 @@ function getDatabaseOptions(env = process.env) {
 }
 
 function createPool(options = getDatabaseOptions()) {
-  return mysql.createPool({ ...options, connectionLimit: 10 });
+  const pool = mysql.createPool({ ...options, connectionLimit: 10, decimalNumbers: true });
+  // DATETIME values are read as UTC, so every connection must also write them in UTC.
+  pool.on("connection", (connection) => connection.query("SET time_zone = '+00:00'"));
+  return pool;
 }
 
 module.exports = { createPool, getDatabaseOptions };

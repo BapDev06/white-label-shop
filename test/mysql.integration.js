@@ -71,9 +71,25 @@ test("MySQL account migration, tenant isolation and order workflow", async (cont
   }
   const { data: managed } = await request("/manage/shops", 200, { cookie: ownerB });
   assert.deepEqual(managed.shops.map(({ slug }) => slug), ["shop-b"]);
-  const { data: branding } = await request("/shops/shop-a", 200, { method: "PATCH", cookie: ownerA, body: { name: "Laptop A", accent: "#1546aa" } });
+  await db.query("ALTER TABLE shops DROP COLUMN public_details");
+  assert.equal(await migrate(db), 0);
+  const { data: initialShop } = await request("/shops/shop-a", 200);
+  assert.equal(initialShop.shop.public_details, null);
+  const publicDetails = {
+    header_message: "Đặt hàng trực tuyến", contact_email: "contact@example.com", contact_phone: "+84 900 000 000",
+    contact_address: "Địa chỉ cửa hàng A", opening_hours: "09:00–18:00", social_url: "https://example.com/shop-a"
+  };
+  const { data: branding } = await request("/shops/shop-a", 200, { method: "PATCH", cookie: ownerA, body: { name: "Laptop A", accent: "#1546aa", public_details: publicDetails } });
   assert.equal(branding.shop.accent, "#1546aa");
+  assert.deepEqual(branding.shop.public_details, publicDetails);
+  await request("/shops/shop-a", 400, { method: "PATCH", cookie: ownerA, body: { public_details: { social_url: "javascript:alert(1)" } } });
   await request("/shops/shop-a", 403, { method: "PATCH", cookie: ownerB, body: { name: "Cửa hàng B" } });
+  await request("/shops/shop-a", 200, { method: "PATCH", cookie: ownerA, body: { public_details: { contact_phone: "" } } });
+  const { data: publicA } = await request("/shops/shop-a", 200);
+  assert.deepEqual(publicA.shop.public_details, { ...publicDetails, contact_phone: "" });
+  assert.equal(publicA.shop.owner_id, undefined);
+  const { data: publicB } = await request("/shops/shop-b", 200);
+  assert.equal(publicB.shop.public_details, null);
 
   const productBody = { name: "Laptop Pro", brand: "Demo", price: 12500000, stock: 3, specifications: "RAM 16 GB" };
   const { data: { product } } = await request("/shops/shop-a/products", 201, { method: "POST", cookie: ownerA, body: productBody });
@@ -87,6 +103,20 @@ test("MySQL account migration, tenant isolation and order workflow", async (cont
   await request(`/shops/shop-b/products/${product.id}`, 404);
   await request(`/shops/shop-a/products/${product.id}`, 403, { method: "PUT", cookie: ownerB, body: { ...productBody, version: product.version } });
   await request(`/shops/shop-b/products/${product.id}`, 404, { method: "PUT", cookie: ownerB, body: { ...productBody, version: product.version } });
+  const favoritePath = `/shops/shop-a/products/${product.id}/favorite`;
+  await request(favoritePath, 401, { method: "PUT" });
+  await request(`/shops/shop-b/products/${product.id}/favorite`, 404, { method: "PUT", cookie: ownerB });
+  await request(favoritePath, 204, { method: "PUT", cookie: ownerB });
+  await request(favoritePath, 204, { method: "PUT", cookie: ownerB });
+  const { data: favorites } = await request("/account/favorites", 200, { cookie: ownerB });
+  assert.deepEqual(favorites.products.map(({ id }) => id), [product.id]);
+  const { data: personalSearch } = await request("/shops/shop-a/products?q=RAM%2016", 200, { cookie: ownerB });
+  assert.equal(personalSearch.products.find(({ id }) => id === product.id).favorite, 1);
+  const { data: otherFavorites } = await request("/account/favorites", 200, { cookie: ownerA });
+  assert.equal(otherFavorites.total, 0);
+  await request(favoritePath, 204, { method: "DELETE", cookie: ownerB });
+  const { data: removedFavorites } = await request("/account/favorites", 200, { cookie: ownerB });
+  assert.equal(removedFavorites.total, 0);
 
   const checkout = {
     customer_name: "Khách thử nghiệm", customer_email: "buyer@example.com", customer_phone: "0900000000",
@@ -97,8 +127,15 @@ test("MySQL account migration, tenant isolation and order workflow", async (cont
   await request("/shops/shop-b/orders", 409, { method: "POST", body: checkout });
   const { data: { order } } = await request("/shops/shop-a/orders", 201, { method: "POST", body: checkout });
   assert.equal(order.total_price, 25000000);
+  await db.query("ALTER TABLE orders DROP FOREIGN KEY orders_customer_fk, DROP INDEX orders_user_id, DROP COLUMN user_id");
+  assert.equal(await migrate(db), 0);
+  assert.equal(await migrate(db), 0);
+  const [[preserved]] = await db.execute("SELECT id, user_id, status FROM orders WHERE id = ?", [order.id]);
+  assert.deepEqual(preserved, { id: order.id, user_id: null, status: "pending" });
   const { data: repeat } = await request("/shops/shop-a/orders", 200, { method: "POST", body: checkout });
   assert.equal(repeat.order.id, order.id);
+  await request("/shops/shop-a/orders", 409, { method: "POST", cookie: ownerB, body: checkout });
+  await request("/shops/shop-a/orders", 401, { method: "POST", body: { ...checkout, account_checkout: true } });
   const { data: { product: reserved } } = await request(`/shops/shop-a/products/${product.id}`, 200);
   assert.equal(reserved.stock, 1);
   await request(`/shops/shop-a/products/${product.id}`, 409, { method: "PUT", cookie: ownerA, body: { ...productBody, version: product.version } });
@@ -111,6 +148,25 @@ test("MySQL account migration, tenant isolation and order workflow", async (cont
   await request(`/shops/shop-a/orders/${order.id}`, 204, { method: "PATCH", cookie: ownerA, body: { status: "cancelled" } });
   const { data: { product: available } } = await request(`/shops/shop-a/products/${product.id}`, 200);
   assert.equal(available.stock, 3);
+
+  await request("/account/orders", 401);
+  const signedCheckout = { ...checkout, checkout_key: randomUUID(), account_checkout: true };
+  const { data: { order: signedOrder } } = await request("/shops/shop-a/orders", 201, {
+    method: "POST", cookie: ownerB, body: signedCheckout
+  });
+  const { data: customerOrders } = await request("/account/orders", 200, { cookie: ownerB });
+  assert.deepEqual(customerOrders.orders.map(({ id }) => id), [signedOrder.id]);
+  assert.equal(customerOrders.orders[0].shop_slug, "shop-a");
+  assert.equal(customerOrders.orders[0].items[0].quantity, 2);
+  const { data: ownerOrders } = await request("/account/orders", 200, { cookie: ownerA });
+  assert.equal(ownerOrders.total, 0);
+  const { data: filteredOrders } = await request("/shops/shop-a/orders?status=pending", 200, { cookie: ownerA });
+  assert.deepEqual(filteredOrders.orders.map(({ id }) => id), [signedOrder.id]);
+  await request(`/account/orders/${signedOrder.id}/cancel`, 404, { method: "POST", cookie: ownerA });
+  await request(`/account/orders/${signedOrder.id}/cancel`, 204, { method: "POST", cookie: ownerB });
+  await request(`/account/orders/${signedOrder.id}/cancel`, 204, { method: "POST", cookie: ownerB });
+  const { data: { product: returned } } = await request(`/shops/shop-a/products/${product.id}`, 200);
+  assert.equal(returned.stock, 3);
 
   const attempts = await Promise.all([1, 2].map(() => fetch(`${base}/api/shops/shop-a/orders`, {
     method: "POST",

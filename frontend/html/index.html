@@ -8,19 +8,9 @@
     <link rel="stylesheet" href="/css/shop.css">
     <script type="module" src="/js/storefront.mjs"></script>
 </head>
-<body>
-    <header class="topbar store-topbar">
-        <div class="frame topbar-inner">
-            <a class="brand" href="/home"><span id="brand-mark" class="brand-mark" aria-hidden="true">W</span><span id="brand-name">White Label Shop</span></a>
-            <nav class="toolbar store-nav" aria-label="Điều hướng">
-                <a id="catalog-link" href="#catalog" hidden>Danh mục</a>
-                <a href="/home">Cửa hàng</a>
-                <a class="manage-link" href="/manage">Quản trị</a>
-                <button id="open-cart" class="cart-trigger" type="button" hidden><span class="bag-icon" aria-hidden="true"></span> Giỏ hàng <span id="cart-count" class="count">0</span></button>
-            </nav>
-        </div>
-    </header>
-    <main class="frame page store-page">
+<body data-page="store">
+    <!-- site-header -->
+    <main id="main-content" class="frame page store-page">
         <section id="directory-heading" class="hero">
             <h1 id="page-title">Cửa hàng laptop</h1>
         </section>
@@ -43,11 +33,19 @@
                 <span id="product-count" class="muted"></span>
             </div>
             <form id="catalog-filters" class="catalog-filters" role="search" aria-label="Tìm kiếm và lọc laptop">
-                <label class="catalog-search"><span>Tìm kiếm</span><input name="q" type="search" maxlength="100" placeholder="Tên laptop hoặc thương hiệu"></label>
-                <label>Thương hiệu<select name="brand"><option value="">Tất cả</option></select></label>
-                <label>Khoảng giá<select name="budget"><option value="">Tất cả</option><option value="under-20">Dưới 20 triệu</option><option value="20-30">20–30 triệu</option><option value="over-30">Trên 30 triệu</option></select></label>
-                <label>Sắp xếp<select name="sort"><option value="newest">Mới nhất</option><option value="price-asc">Giá tăng dần</option><option value="price-desc">Giá giảm dần</option><option value="name">Tên A–Z</option></select></label>
-                <button class="catalog-reset" type="reset">Đặt lại</button>
+                <div class="catalog-controls">
+                    <label class="catalog-search"><span>Tìm kiếm</span><input name="q" type="search" maxlength="100" placeholder="Tên laptop, thương hiệu, cấu hình…"></label>
+                    <label>Thương hiệu<select name="brand"><option value="">Tất cả</option></select></label>
+                    <label>Sắp xếp<select name="sort"><option value="newest">Mới nhất</option><option value="price-asc">Giá tăng dần</option><option value="price-desc">Giá giảm dần</option><option value="name">Tên A–Z</option></select></label>
+                    <button class="catalog-reset" type="reset">Đặt lại</button>
+                </div>
+                <fieldset class="budget-filters">
+                    <legend class="visually-hidden">Khoảng giá</legend>
+                    <label><input type="radio" name="budget" value="" checked> Mọi mức giá</label>
+                    <label><input type="radio" name="budget" value="under-20"> Dưới 20 triệu</label>
+                    <label><input type="radio" name="budget" value="20-30"> 20–30 triệu</label>
+                    <label><input type="radio" name="budget" value="over-30"> Trên 30 triệu</label>
+                </fieldset>
             </form>
             <p id="catalog-status" class="status" role="status" aria-live="polite"></p>
             <div id="product-list" class="product-grid"></div>
@@ -56,8 +54,17 @@
             </nav>
         </section>
     </main>
-    <footer class="store-footer" id="store-footer" hidden><div class="frame section-heading"><strong id="footer-brand"></strong><span id="preview-note" class="muted" hidden>Cửa hàng và đơn hàng dùng cho thử nghiệm.</span><a href="/manage">Quản trị cửa hàng</a></div></footer>
+    <!-- site-footer -->
     <div id="cart-feedback" class="cart-feedback" role="status" aria-live="polite" hidden></div>
+    <aside id="compare-tray" class="compare-tray" aria-label="So sánh laptop" hidden>
+        <strong id="compare-count"></strong><button id="compare-clear" type="button">Xóa chọn</button><button id="compare-open" class="primary" type="button">So sánh</button>
+    </aside>
+
+    <dialog id="compare-dialog" class="dialog compare-dialog" aria-labelledby="compare-title">
+        <div class="section-heading"><h2 id="compare-title">So sánh laptop</h2><form method="dialog"><button>Đóng</button></form></div>
+        <p id="compare-status" class="status" role="status" aria-live="polite"></p>
+        <div id="compare-content" class="compare-content" tabindex="0" aria-label="Bảng so sánh"></div>
+    </dialog>
 
     <dialog id="product-dialog" class="dialog product-dialog" aria-labelledby="detail-title">
         <div class="section-heading"><h2 id="detail-title"></h2><form method="dialog"><button>Đóng</button></form></div>
@@ -68,10 +75,13 @@
     <dialog id="cart-dialog" class="dialog cart-drawer" aria-labelledby="cart-title">
         <div class="section-heading"><h2 id="cart-title">Giỏ hàng</h2><form method="dialog"><button>Đóng</button></form></div>
         <p id="cart-status" class="status" role="status" aria-live="polite"></p>
+        <a id="cart-receipt" class="button primary" href="/account" hidden>Xem đơn của tôi</a>
         <div id="cart-items" class="stack"></div>
         <p id="cart-total" class="cart-total" hidden></p>
+        <button id="cart-next" class="primary" type="button" hidden>Tiếp tục đặt hàng</button>
         <form id="checkout" class="stack" hidden>
-            <h3>Thông tin giao hàng</h3>
+            <div class="section-heading"><h3>Thông tin giao hàng</h3><button id="cart-back" type="button">Về giỏ hàng</button></div>
+            <p id="checkout-account-note" class="checkout-account-note muted"><a id="checkout-login" href="/login?next=account">Đăng nhập</a> để lưu đơn vào lịch sử mua hàng.</p>
             <div class="form-grid">
                 <label>Họ tên<input name="customer_name" autocomplete="name" maxlength="100" required></label>
                 <label>Số điện thoại<input name="customer_phone" type="tel" autocomplete="tel" minlength="5" maxlength="32" required></label>

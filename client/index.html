@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Tìm laptop theo nhu cầu và ngân sách, so sánh cấu hình và đặt hàng trực tuyến.">
+    <title>White Label Shop</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <script>
+      // Runs before the first paint so a saved dark theme never flashes white.
+      try {
+        const saved = localStorage.getItem("wls:theme");
+        document.documentElement.dataset.theme = saved ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      } catch { document.documentElement.dataset.theme = "light"; }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
